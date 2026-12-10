@@ -5,7 +5,9 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // Historical snapshots are reference material, not executable source.
+  // Linting them duplicated old findings and hid problems in the live app.
+  globalIgnores(['dist', 'backups', '**/*.backup-*']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
