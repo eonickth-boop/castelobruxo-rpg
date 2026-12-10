@@ -112,6 +112,7 @@ export default function Aulas({ onVoltar, onAbrirDisciplina }) {
 
       if (error) {
         console.error('Erro ao carregar aulas:', error)
+        setMensagem('Não foi possível carregar todas as aulas. Tente novamente mais tarde.')
       } else {
         aulas = data ?? []
       }
@@ -131,6 +132,7 @@ export default function Aulas({ onVoltar, onAbrirDisciplina }) {
 
       if (error) {
         console.error('Erro ao carregar progresso:', error)
+        setMensagem('Não foi possível atualizar seu progresso escolar.')
       } else {
         progressoAulas = data ?? []
       }

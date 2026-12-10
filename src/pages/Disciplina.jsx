@@ -47,6 +47,7 @@ export default function Disciplina({
           ativo
         `)
         .eq('id', disciplinaId)
+        .eq('ativo', true)
         .single()
 
     if (erroDisciplina) {
