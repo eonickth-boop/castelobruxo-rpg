@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/preparar-cloudflare.mjs",
+    "build": "vite build",
+    "build:cloudflare": "vite build && node scripts/preparar-cloudflare.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },
