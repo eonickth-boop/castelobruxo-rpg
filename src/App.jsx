@@ -47,6 +47,8 @@ function App() {
 
   const [sessao, setSessao] = useState(null)
   const [perfil, setPerfil] = useState(null)
+  const [erroPerfil, setErroPerfil] = useState(null)
+  const [tentativaPerfil, setTentativaPerfil] = useState(0)
   const [pagina, setPagina] = useState('inicio')
 
   const [saldo, setSaldo] = useState(null)
@@ -136,6 +138,7 @@ function App() {
 
   useEffect(() => {
     async function carregarPerfil() {
+      setErroPerfil(null)
       if (!sessao?.user) {
         setPerfil(null)
         return
@@ -147,7 +150,9 @@ function App() {
         .eq('id', sessao.user.id)
         .single()
 
+      if (!ativo) return
       if (error) {
+        setErroPerfil(sessao.user.id)
         console.error(error)
         setMensagem('Não foi possível carregar o perfil.')
         return
@@ -156,8 +161,10 @@ function App() {
       setPerfil(data)
     }
 
+    let ativo = true
     carregarPerfil()
-  }, [sessao])
+    return () => { ativo = false }
+  }, [sessao, tentativaPerfil])
 
   async function entrar(evento) {
     evento.preventDefault()
@@ -503,8 +510,14 @@ function App() {
     setCarregando(false)
   }
 
-  if (sessao && !perfil) {
-    return <p style={{ padding: '40px' }}>Carregando perfil...</p>
+  if (sessao && perfil?.id !== sessao.user.id) {
+    return <section style={{ padding: '40px' }}>
+      {erroPerfil === sessao.user.id ? <>
+        <p>Não foi possível carregar seu perfil.</p>
+        <button onClick={() => setTentativaPerfil((v) => v + 1)}>Tentar novamente</button>
+        <button onClick={sair}>Sair</button>
+      </> : <p>Carregando perfil...</p>}
+    </section>
   }
 
   if (
