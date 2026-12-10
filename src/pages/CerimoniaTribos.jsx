@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/cerimonia-tribos.css'
 
@@ -150,6 +150,8 @@ export default function CerimoniaTribos({ perfil, onConcluido, sair }) {
   const [resultado, setResultado] = useState(null)
   const [salvando, setSalvando] = useState(false)
   const [mensagem, setMensagem] = useState('')
+  const confirmando = useRef(false)
+  const registro = useRef(null)
 
   const pontuacao = useMemo(() => {
     const base = { araye: 0, caora: 0, yandara: 0, anayru: 0, arata: 0 }
@@ -193,11 +195,13 @@ export default function CerimoniaTribos({ perfil, onConcluido, sair }) {
   }
 
   async function confirmarTribo() {
-    if (!resultado) return
+    if (!resultado || confirmando.current || registro.current) return
 
+    confirmando.current = true
     setSalvando(true)
     setMensagem('')
 
+    try {
     const { data, error } = await supabase.rpc(
       'concluir_selecao_tribo',
       {
@@ -214,12 +218,29 @@ export default function CerimoniaTribos({ perfil, onConcluido, sair }) {
       return
     }
 
+    registro.current = data
     setFase('ritual')
-    setSalvando(false)
+    } catch (error) {
+      setMensagem(error?.message || 'Não foi possível confirmar a tribo.')
+    } finally {
+      confirmando.current = false
+      setSalvando(false)
+    }
+  }
 
-    setTimeout(() => {
-      onConcluido?.(data)
-    }, 2200)
+  async function entrarNaEscola() {
+    if (confirmando.current) return
+    confirmando.current = true
+    setSalvando(true)
+    setMensagem('')
+    try {
+      await onConcluido?.(registro.current)
+    } catch {
+      setMensagem('A tribo foi registrada. Tente entrar novamente na escola.')
+    } finally {
+      confirmando.current = false
+      setSalvando(false)
+    }
   }
 
   const perguntaAtual = perguntas[indice]
@@ -313,6 +334,10 @@ export default function CerimoniaTribos({ perfil, onConcluido, sair }) {
           <p>Ritual de entrada</p>
           <h1>{triboResultado.nome}</h1>
           <blockquote>{triboResultado.ritual}</blockquote>
+          {mensagem && <p className="cerimonia-mensagem">{mensagem}</p>}
+          <button type="button" onClick={entrarNaEscola} disabled={salvando}>
+            {salvando ? 'Entrando...' : 'Entrar na escola'}
+          </button>
           <span>Sua jornada em Castelobruxo começa agora.</span>
         </section>
       )}

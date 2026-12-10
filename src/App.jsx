@@ -580,7 +580,7 @@ function App() {
             setMensagem(
               'A cerimônia terminou, mas o perfil não pôde ser recarregado.',
             )
-            return
+            throw error
           }
 
           setPerfil(data)
