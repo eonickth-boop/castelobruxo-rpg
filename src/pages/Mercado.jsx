@@ -130,7 +130,7 @@ export default function Mercado({ perfil, saldo, itens = [], itemComprando, mens
                   <p>{item.descricao || 'Item mágico disponível no mercado.'}</p>
                   <div className="mercado-item-rodape">
                     <strong className={compravel ? '' : 'mercado-obtencao'}>{compravel ? `💰 ${preco} Ipês` : motivoObtencao}</strong>
-                    {compravel && <button type="button" disabled={comprando || semSaldo} onClick={() => onComprar?.(item)}>{comprando ? 'Comprando...' : semSaldo ? 'Saldo insuficiente' : 'Comprar'}</button>}
+                    {compravel && <button type="button" disabled={Boolean(itemComprando) || semSaldo} onClick={() => onComprar?.(item)}>{comprando ? 'Comprando...' : semSaldo ? 'Saldo insuficiente' : 'Comprar'}</button>}
                   </div>
                 </div>
               </article>

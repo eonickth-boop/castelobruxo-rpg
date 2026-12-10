@@ -25,7 +25,7 @@ const MOTIVOS_POR_ID = new Map([
 
 export function itemEhCompravel(item) {
   const preco = Number(item?.preco)
-  return Number.isFinite(preco) && preco > 0
+  return item?.ativo !== false && Number.isSafeInteger(preco) && preco > 0
 }
 
 export function motivoDeObtencao(item) {

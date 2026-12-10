@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from './services/supabase'
 import './App.css'
 import CardItem from './components/CardItem'
@@ -60,6 +60,7 @@ function App() {
   const [destinatario, setDestinatario] = useState('')
   const [valorTransferencia, setValorTransferencia] = useState('')
   const [itemComprando, setItemComprando] = useState(null)
+  const transacaoPendente = useRef(false)
   const [mostrarAlterarSenha, setMostrarAlterarSenha] = useState(false)
   const [novaSenha, setNovaSenha] = useState('')
   const [confirmacaoSenha, setConfirmacaoSenha] = useState('')
@@ -343,6 +344,7 @@ function App() {
     const { data: itens, error: erroItens } = await supabase
       .from('items')
       .select('*')
+      .eq('ativo', true)
       .order('nome', { ascending: true })
 
     console.log('Itens do mercado:', itens)
@@ -362,6 +364,7 @@ function App() {
   }
 
   async function comprarItem(item) {
+    if (transacaoPendente.current) return
     if (!itemEhCompravel(item)) {
       setMensagem(`Este item não está à venda. ${motivoDeObtencao(item)}.`)
       return
@@ -373,9 +376,11 @@ function App() {
 
     if (!confirmar) return
 
+    transacaoPendente.current = true
     setItemComprando(item.id)
     setMensagem('')
 
+    try {
     const { data, error } = await supabase.rpc('comprar_item', {
       codigo_item: item.id,
       quantidade_compra: 1,
@@ -392,11 +397,17 @@ function App() {
     setMensagem(
       `Compra realizada! ${data.quantidade_comprada}x ${data.item} foi adicionado ao inventário.`,
     )
-    setItemComprando(null)
+    } catch {
+      setMensagem('Não foi possível confirmar a compra. Confira seu saldo e inventário antes de repetir.')
+    } finally {
+      transacaoPendente.current = false
+      setItemComprando(null)
+    }
   }
 
   async function transferir(evento) {
     evento.preventDefault()
+    if (transacaoPendente.current) return
 
     const destinatarioLimpo = destinatario.trim().toLowerCase()
     const valorNumero = Number(valorTransferencia)
@@ -417,9 +428,11 @@ function App() {
 
     if (!confirmar) return
 
+    transacaoPendente.current = true
     setCarregando(true)
     setMensagem('')
 
+    try {
     const { data, error } = await supabase.rpc('transferir_ipes', {
       destinatario_usuario: destinatarioLimpo,
       valor_transferencia: valorNumero,
@@ -439,7 +452,12 @@ function App() {
       `${data.valor} Ipês enviados para ${data.destinatario} com sucesso!`,
     )
     setPagina('banco')
-    setCarregando(false)
+    } catch {
+      setMensagem('Não foi possível confirmar a transferência. Confira o extrato antes de repetir.')
+    } finally {
+      transacaoPendente.current = false
+      setCarregando(false)
+    }
   }
 
   async function alterarSenha(evento) {
