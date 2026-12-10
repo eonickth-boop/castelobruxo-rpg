@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/criacao-personagem.css'
 
@@ -34,7 +34,10 @@ function Escolhas({ opcoes, valores, limite, onChange }) {
 
 export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
   const inicial = perfil?.criacao_rascunho || {}
-  const [etapa, setEtapa] = useState(Number(inicial.etapa) || 1)
+  const [etapa, setEtapa] = useState(() => {
+    const valor = Number(inicial.etapa)
+    return Number.isInteger(valor) ? Math.max(1, Math.min(capitulos.length, valor)) : 1
+  })
   const [dados, setDados] = useState({
     nome: inicial.nome || perfil?.nome_personagem || '', apelido: inicial.apelido || '', idade: inicial.idade || perfil?.idade_personagem || '', aniversario: inicial.aniversario || '', ano: Number(inicial.ano || perfil?.ano || 1), pronomes: inicial.pronomes || perfil?.pronomes || '', origem: inicial.origem || perfil?.origem || '', tipoCriacao: inicial.tipoCriacao || '', relacaoMagia: inicial.relacaoMagia || '', chamado: inicial.chamado || '', qualidades: Array.isArray(inicial.qualidades) ? inicial.qualidades : [], defeitos: Array.isArray(inicial.defeitos) ? inicial.defeitos : [], medo: inicial.medo || '', desejo: inicial.desejo || '', habito: inicial.habito || '', conflito: inicial.conflito || '', bio: inicial.bio || perfil?.bio || '', lembranca: inicial.lembranca || '', vinculo: inicial.vinculo || '', segredo: inicial.segredo || '', motivo: inicial.motivo || '', materiaInteresse: inicial.materiaInteresse || '', materiaTemor: inicial.materiaTemor || '', afinidadeNatureza: inicial.afinidadeNatureza || '', afinidadeCriaturas: inicial.afinidadeCriaturas || '', afinidadePocoes: inicial.afinidadePocoes || '', afinidadeExploracao: inicial.afinidadeExploracao || '', afinidadeDefesa: inicial.afinidadeDefesa || '', aparencia: inicial.aparencia || '', altura: inicial.altura || '', estilo: inicial.estilo || '', objeto: inicial.objeto || '', juramento: inicial.juramento || false,
   })
@@ -45,6 +48,8 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
   const [salvando, setSalvando] = useState(false)
   const [salvo, setSalvo] = useState(false)
   const [mensagem, setMensagem] = useState('')
+  const filaRascunho = useRef(Promise.resolve())
+  const finalizando = useRef(false)
 
   const progresso = Math.round((etapa / capitulos.length) * 100)
   const tracoPrincipal = dados.qualidades[0] || 'Curioso'
@@ -52,8 +57,9 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
 
   function alterar(campo, valor) { setDados((atual) => ({ ...atual, [campo]: valor })); setSalvo(false) }
 
-  async function salvarRascunho(etapaDestino = etapa) {
-    if (!perfil?.id || perfil?.personagem_criado) return true
+  function salvarRascunho(etapaDestino = etapa) {
+    const salvar = async () => {
+    if (!perfil?.id || perfil?.personagem_criado || finalizando.current) return true
 
     setSalvo(false)
 
@@ -71,7 +77,7 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
         window.setTimeout(() => resolve({ error: new Error('O salvamento demorou mais que o esperado.') }), 8000)
       })
 
-      const { error } = await Promise.race([requisicao, limite])
+      const { error } = await Promise.race([requisicao.abortSignal(AbortSignal.timeout(8000)), limite])
 
       if (error) {
         console.error('Erro ao salvar rascunho:', error)
@@ -84,6 +90,10 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
       console.error('Erro inesperado ao salvar rascunho:', error)
       return false
     }
+    }
+    const pendente = filaRascunho.current.then(salvar)
+    filaRascunho.current = pendente.catch(() => false)
+    return pendente
   }
 
   useEffect(() => {
@@ -139,10 +149,12 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
   async function concluirCriacao() {
     if (!validar() || salvando) return
 
+    finalizando.current = true
     setSalvando(true)
     setMensagem('Selando os dados do personagem...')
 
     try {
+      await filaRascunho.current
       const conclusao = supabase.rpc('concluir_criacao_personagem', {
         p_nome_personagem: dados.nome.trim(),
         p_idade_personagem: Number(dados.idade),
@@ -154,7 +166,8 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
         p_detalhes: dados,
       })
 
-      const midias = Promise.allSettled([
+      // Only upload media after the character registration succeeds.
+      const midias = async () => Promise.allSettled([
         enviarMidia('avatar', avatar),
         enviarMidia('banner', banner),
       ])
@@ -165,12 +178,13 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
         }, 15000)
       })
 
-      const [{ data, error }, resultadosMidia] = await Promise.race([
-        Promise.all([conclusao, midias]),
+      const { data, error } = await Promise.race([
+        conclusao,
         limite,
       ])
 
       if (error) throw error
+      const resultadosMidia = await midias()
 
       const midiaFalhou = resultadosMidia.some((resultado) => resultado.status === 'rejected')
 
@@ -180,11 +194,12 @@ export default function CriacaoPersonagem({ perfil, onConcluido, sair }) {
           : 'Registro selado. A Cerimônia dos Guardiões começará agora.',
       )
 
-      onConcluido?.(data)
+      await onConcluido?.(data)
     } catch (error) {
       console.error('Erro ao concluir personagem:', error)
       setMensagem(error?.message || 'Não foi possível concluir a criação do personagem.')
     } finally {
+      finalizando.current = false
       setSalvando(false)
     }
   }
