@@ -12,6 +12,9 @@ export default function PainelAlunoVivo({ perfil, saldo = 0, navegar }) {
     convites: [], cenas: [], missoes: [], recompensas: [], eventos: [], avisos: [],
   })
   const [carregando, setCarregando] = useState(true)
+  const [falhas, setFalhas] = useState([])
+  const [tentativa, setTentativa] = useState(0)
+  const [contagens, setContagens] = useState({ missoes: null, convites: null })
 
   useEffect(() => {
     let ativo = true
@@ -22,14 +25,14 @@ export default function PainelAlunoVivo({ perfil, saldo = 0, navegar }) {
 
       const resultados = await Promise.allSettled([
         supabase.from('rpg_convites')
-          .select('id,cena_id,status,mensagem,criado_em,rpg_cenas(id,titulo,local_nome,status)')
+          .select('id,cena_id,status,mensagem,criado_em,rpg_cenas(id,titulo,local_nome,status)', { count: 'exact' })
           .eq('convidado_id', usuarioId).eq('status', 'pendente')
           .order('criado_em', { ascending: false }).limit(4),
         supabase.from('rpg_participantes')
           .select('cena_id,papel,entrou_em,rpg_cenas(id,titulo,local_nome,status,atualizado_em)')
           .eq('usuario_id', usuarioId).order('entrou_em', { ascending: false }).limit(8),
         supabase.from('missoes_usuarios')
-          .select('id,status,progresso,atualizado_em,missoes(id,titulo,meta,icone,prazo_em)')
+          .select('id,status,progresso,atualizado_em,missoes(id,titulo,meta,icone,prazo_em)', { count: 'exact' })
           .eq('usuario_id', usuarioId).eq('status', 'ativa')
           .order('atualizado_em', { ascending: false }).limit(4),
         supabase.from('rpg_recompensas')
@@ -42,7 +45,11 @@ export default function PainelAlunoVivo({ perfil, saldo = 0, navegar }) {
       ])
 
       if (!ativo) return
-      const valor = (indice) => resultados[indice].status === 'fulfilled'
+      const sucesso = (indice) => resultados[indice].status === 'fulfilled' && !resultados[indice].value.error
+      const nomes = ['convites', 'cenas', 'missões', 'recompensas', 'eventos', 'avisos']
+      setFalhas(nomes.filter((_, indice) => !sucesso(indice)))
+      setContagens({ convites: sucesso(0) ? resultados[0].value.count : null, missoes: sucesso(2) ? resultados[2].value.count : null })
+      const valor = (indice) => sucesso(indice)
         ? (resultados[indice].value.data || []) : []
 
       const cenasUnicas = []
@@ -64,7 +71,7 @@ export default function PainelAlunoVivo({ perfil, saldo = 0, navegar }) {
     carregar()
     const intervalo = window.setInterval(carregar, 60000)
     return () => { ativo = false; window.clearInterval(intervalo) }
-  }, [perfil.id])
+  }, [perfil.id, tentativa])
 
   const prioridade = useMemo(() => {
     if (dados.convites.length) return { titulo: 'Você recebeu um convite', texto: dados.convites[0].rpg_cenas?.titulo || 'Cena privada', acao: 'Ver convite', executar: () => { window.location.href = '/rpg' } }
@@ -75,8 +82,7 @@ export default function PainelAlunoVivo({ perfil, saldo = 0, navegar }) {
 
   const xp = Number(perfil.xp || 0)
   const nivel = Number(perfil.nivel || 1)
-  const xpMeta = Math.max(100, nivel * 100)
-  const xpProgresso = Math.min(100, Math.round((xp % xpMeta) / xpMeta * 100))
+  const xpProgresso = Math.floor(Math.max(0, xp) % 100)
 
   return (
     <section className="pav-shell" aria-label="Painel vivo do aluno">
@@ -85,11 +91,12 @@ export default function PainelAlunoVivo({ perfil, saldo = 0, navegar }) {
         <button type="button" onClick={() => { window.location.href = '/rpg' }}>Abrir RPG textual</button>
       </header>
 
+      {falhas.length > 0 && <p role="status">Não foi possível atualizar: {falhas.join(', ')}. <button type="button" onClick={() => setTentativa(v => v + 1)}>Tentar novamente</button></p>}
       <div className="pav-resumo">
         <article><small>Nível</small><strong>{nivel}</strong><span>{xp} XP</span></article>
         <article><small>Saldo</small><strong>{Number(saldo || 0)}</strong><span>Ipês</span></article>
-        <article><small>Missões</small><strong>{dados.missoes.length}</strong><span>ativas</span></article>
-        <article><small>Convites</small><strong>{dados.convites.length}</strong><span>pendentes</span></article>
+        <article><small>Missões</small><strong>{contagens.missoes ?? '—'}</strong><span>ativas</span></article>
+        <article><small>Convites</small><strong>{contagens.convites ?? '—'}</strong><span>pendentes</span></article>
       </div>
 
       <div className="pav-xp"><div><span>Progresso de experiência</span><strong>{xpProgresso}%</strong></div><i><b style={{ width: `${xpProgresso}%` }} /></i></div>
