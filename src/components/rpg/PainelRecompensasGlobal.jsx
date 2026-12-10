@@ -6,6 +6,7 @@ export default function PainelRecompensasGlobal() {
   const [cenaId, setCenaId] = useState('')
   const [aberto, setAberto] = useState(false)
   const [sessao, setSessao] = useState(null)
+  const [gestor, setGestor] = useState(null)
   const [cena, setCena] = useState(null)
   const [participantes, setParticipantes] = useState([])
   const [perfis, setPerfis] = useState({})
@@ -35,6 +36,8 @@ export default function PainelRecompensasGlobal() {
     const novaSessao = dadosSessao.session
     if (!novaSessao?.user || !cenaId) return
     setSessao(novaSessao)
+    const { data: perfilAtual } = await supabase.from('perfis').select('id,cargo,ativo').eq('id', novaSessao.user.id).maybeSingle()
+    setGestor(perfilAtual?.ativo && ['professor', 'administrador'].includes(perfilAtual.cargo) ? perfilAtual.id : null)
 
     const [resCena, resParticipantes, resMissoes, resItens, resRecompensas] = await Promise.all([
       supabase.from('rpg_cenas').select('*').eq('id', cenaId).maybeSingle(),
@@ -63,6 +66,7 @@ export default function PainelRecompensasGlobal() {
   }
 
   const podeNarrar = cena?.criador_id === sessao?.user?.id
+  const podeRecompensar = podeNarrar && gestor === sessao?.user?.id
   const missaoVinculada = useMemo(() => missoes.find((m) => m.id === cena?.missao_id), [missoes, cena?.missao_id])
   const idsRecompensados = useMemo(() => new Set(recompensas.map((r) => r.usuario_id)), [recompensas])
 
@@ -95,6 +99,7 @@ export default function PainelRecompensasGlobal() {
 
   async function conceder(evento) {
     evento.preventDefault()
+    if (!podeRecompensar || processando) return
     if (!window.confirm(`Entregar esta recompensa para ${nomePerfil(form.usuario_id)}? Esta ação não pode ser desfeita.`)) return
     setMensagem('')
     setProcessando(true)
@@ -130,7 +135,8 @@ export default function PainelRecompensasGlobal() {
           {podeNarrar && <label>Vincular missão<select value={cena.missao_id || ''} disabled={processando || recompensas.length > 0} onChange={(e) => vincularMissao(e.target.value)}><option value="">Sem missão</option>{missoes.map((m) => <option key={m.id} value={m.id}>{m.titulo}</option>)}</select></label>}
         </section>
 
-        {podeNarrar && <section className="rpg-entregar-recompensa"><h3>Entregar recompensa</h3><form onSubmit={conceder}>
+        {podeNarrar && !podeRecompensar && <p>Você pode narrar esta cena. Recompensas econômicas são concedidas somente por professores e administradores.</p>}
+        {podeRecompensar && <section className="rpg-entregar-recompensa"><h3>Entregar recompensa</h3><form onSubmit={conceder}>
           <label>Personagem<select required value={form.usuario_id} onChange={(e) => setForm({ ...form, usuario_id: e.target.value })}><option value="">Selecione</option>{participantes.map((p) => <option key={p.id} value={p.usuario_id} disabled={idsRecompensados.has(p.usuario_id)}>{nomePerfil(p.usuario_id)}{idsRecompensados.has(p.usuario_id) ? ' — já recebeu' : ''}</option>)}</select></label>
           {missaoVinculada && <button type="button" className="rpg-recompensas-secundario" onClick={aplicarRecompensaDaMissao}>Usar recompensas da missão</button>}
           <div className="rpg-recompensas-valores"><label>XP<input type="number" min="0" max="5000" value={form.xp} onChange={(e) => setForm({ ...form, xp: e.target.value })} /></label><label>Ipês<input type="number" min="0" max="100000" value={form.ipes} onChange={(e) => setForm({ ...form, ipes: e.target.value })} /></label></div>
