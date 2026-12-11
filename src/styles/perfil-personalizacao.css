@@ -1,0 +1,14 @@
+.perfil-vivo { --perfil-acento: #e5c16b; border-color: color-mix(in srgb, var(--perfil-acento) 55%, transparent); }
+.perfil-vivo .perfil-vivo-avatar { outline: 2px solid var(--perfil-acento); box-shadow: 0 0 22px color-mix(in srgb, var(--perfil-acento) 27%, transparent); }
+.perfil-vivo .perfil-vivo-titulo strong { color: var(--perfil-acento); }
+.perfil-vivo .perfil-tema-selo { display: block; margin-top: 8px; color: var(--perfil-acento); font-size: .78rem; letter-spacing: .06em; }
+.perfil-personalizacao-dica { color: #b7c5b6; font-size: .85rem; line-height: 1.5; }
+.perfil-temas { border: 1px solid #51614f; border-radius: 14px; padding: 14px; margin: 0 0 12px; min-width: 0; }
+.perfil-temas legend { color: #ebd7a5; padding: 0 8px; font-weight: 700; }
+.perfil-temas-grade { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: 10px; margin-bottom: 12px; }
+.perfil-temas .perfil-tema-card { display: grid; padding: 0; overflow: hidden; text-align: left; background: #172019; border: 2px solid transparent; border-radius: 11px; color: #f3eee2; }
+.perfil-tema-card img { width: 100%; height: 86px; object-fit: cover; }
+.perfil-tema-card span { padding: 8px 10px; font-size: .83rem; }
+.perfil-temas .perfil-tema-card[aria-pressed=true] { border-color: var(--perfil-acento); box-shadow: 0 0 12px color-mix(in srgb,var(--perfil-acento) 25%,transparent); }
+.perfil-tema-card:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media(max-width: 480px) { .perfil-temas-grade { grid-template-columns: repeat(2,minmax(0,1fr)); } .perfil-tema-card img { height: 72px; } }

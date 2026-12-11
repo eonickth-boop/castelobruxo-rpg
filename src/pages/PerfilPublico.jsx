@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/perfil-publico.css'
+import '../styles/perfil-personalizacao.css'
 import CompanheiroPublico from '../components/perfil/CompanheiroPublico'
 import AlbumPersonagem from '../components/perfil/AlbumPersonagem'
 
@@ -15,6 +16,15 @@ const configuracaoInicial = {
   mostrar_ano: true,
   mostrar_diario: true,
 }
+
+const temasPerfil = [
+  { nome: 'Floresta ancestral', imagem: '/assets/checkpoint-15/fotografias/floresta-enevoada-a-noite.png', cor: '#9ecf9a' },
+  { nome: 'Lago da Iara', imagem: '/assets/checkpoint-15/fotografias/lago-da-iara-a-noite.png', cor: '#83d5e8' },
+  { nome: 'Torre das estrelas', imagem: '/assets/checkpoint-15/fotografias/ceu-visto-da-torre-das-estrelas.png', cor: '#c3b1ff' },
+  { nome: 'Chama ancestral', imagem: '/assets/checkpoint-15/fotografias/chama-ancestral-acesa.png', cor: '#ffb184' },
+  { nome: 'Jardim luminoso', imagem: '/assets/checkpoint-15/fotografias/jardim-luminoso-florescendo.png', cor: '#e4cf92' },
+  { nome: 'Castelo em tempestade', imagem: '/assets/checkpoint-15/fotografias/tempestade-sobre-o-castelo.png', cor: '#b5c5e4' },
+]
 
 function normalizarUrl(url) {
   if (!url) return ''
@@ -119,6 +129,7 @@ export default function PerfilPublico({
   const [salvando, setSalvando] = useState(false)
   const [mensagem, setMensagem] = useState('')
   const [modoEdicao, setModoEdicao] = useState(false)
+  const configuracaoAntesDaEdicao = useRef(null)
   const [entradaAberta, setEntradaAberta] = useState(null)
 
   const [aba, setAba] = useState('meu-perfil')
@@ -406,6 +417,17 @@ export default function PerfilPublico({
     setSalvando(false)
   }
 
+  function cancelarEdicao() {
+    if (configuracaoAntesDaEdicao.current) setConfiguracao(configuracaoAntesDaEdicao.current)
+    setModoEdicao(false)
+  }
+
+  function alternarEdicao() {
+    if (modoEdicao) { cancelarEdicao(); return }
+    configuracaoAntesDaEdicao.current = { ...configuracao }
+    setModoEdicao(true)
+  }
+
   async function abrirPerfilVisitado(item) {
     if (item.perfil.id === perfil.id) {
       setAba('meu-perfil')
@@ -461,6 +483,7 @@ export default function PerfilPublico({
     const banner = normalizarUrl(
       configExibida.banner_url || perfilExibido.banner_url,
     )
+    const tema = temasPerfil.find(t => t.imagem === banner)
     const avatar = normalizarUrl(
       perfilExibido.avatar_url,
     )
@@ -488,7 +511,7 @@ export default function PerfilPublico({
 
     return (
       <>
-        <section className="perfil-vivo">
+        <section className="perfil-vivo" style={tema ? {'--perfil-acento': tema.cor} : undefined}>
           <div
             className="perfil-vivo-banner"
             style={
@@ -516,6 +539,7 @@ export default function PerfilPublico({
               <p>Personagem de Castelobruxo</p>
               <h1>{nomeExibido}</h1>
               <span>@{perfilExibido.usuario}</span>
+              {tema && <span className="perfil-tema-selo">✦ {tema.nome}</span>}
 
               {configExibida.titulo && (
                 <div className="perfil-vivo-titulo">
@@ -677,11 +701,20 @@ export default function PerfilPublico({
             </div>
 
             <form onSubmit={salvarConfiguracao}>
+              <p className="perfil-personalizacao-dica">Personalize a identidade fictícia do seu personagem. Evite informações pessoais reais, como endereço, escola ou contatos.</p>
+              <fieldset className="perfil-temas">
+                <legend>Atmosfera do perfil</legend>
+                <div className="perfil-temas-grade">
+                  {temasPerfil.map(tema => <button key={tema.imagem} type="button" className="perfil-tema-card" aria-pressed={configuracao.banner_url === tema.imagem} disabled={salvando} onClick={() => atualizarCampo('banner_url', tema.imagem)} style={{'--perfil-acento': tema.cor}}><img src={tema.imagem} alt="" loading="lazy"/><span>{tema.nome}</span></button>)}
+                </div>
+                <button type="button" disabled={salvando} onClick={() => atualizarCampo('banner_url', '')}>Usar banner padrão</button>
+              </fieldset>
               <label>
                 <span>Título do personagem</span>
                 <input
                   type="text"
                   value={configuracao.titulo}
+                  maxLength={60}
                   onChange={(event) =>
                     atualizarCampo(
                       'titulo',
@@ -697,6 +730,7 @@ export default function PerfilPublico({
                 <span>Biografia</span>
                 <textarea
                   value={configuracao.bio}
+                  maxLength={600}
                   onChange={(event) =>
                     atualizarCampo(
                       'bio',
@@ -759,9 +793,7 @@ export default function PerfilPublico({
               <footer>
                 <button
                   type="button"
-                  onClick={() =>
-                    setModoEdicao(false)
-                  }
+                  onClick={cancelarEdicao}
                   disabled={salvando}
                 >
                   Cancelar
@@ -1011,7 +1043,7 @@ export default function PerfilPublico({
             <button
               type="button"
               onClick={() =>
-                setModoEdicao((estado) => !estado)
+                alternarEdicao()
               }
             >
               {modoEdicao
