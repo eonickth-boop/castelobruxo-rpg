@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/exploracao-colecoes.css'
 
@@ -28,6 +28,7 @@ export default function ExploracaoColecoesStandalone(){
   const [respostas,setRespostas]=useState({})
   const [aviso,setAviso]=useState('')
   const [carregando,setCarregando]=useState(true)
+  const acaoPendente=useRef(false)
 
   useEffect(()=>{iniciar()},[])
 
@@ -38,29 +39,33 @@ export default function ExploracaoColecoesStandalone(){
     if(!session?.user){setCarregando(false);return}
     const {data:p}=await supabase.from('perfis').select('id,usuario,nome_personagem,tribo,ano,nivel,xp,exploracao,avatar_url,cargo').eq('id',session.user.id).single()
     setPerfil(p)
-    await carregarTudo()
+    await carregarTudo(session.user.id)
     setCarregando(false)
   }
 
-  async function carregarTudo(){
-    const [l,v,p,s,d,c,mc]=await Promise.all([
+  async function carregarTudo(usuarioId=sessao?.user?.id){
+    if(!usuarioId)return
+    const [l,v,p,s,d,c,mc,perfilAtual]=await Promise.all([
       supabase.from('locais_mapa').select('*').eq('ativo',true).order('ordem'),
-      supabase.from('exploracao_visitas').select('*'),
-      supabase.from('exploracao_pontos').select('*').eq('ativo',true).order('ordem'),
+      supabase.from('exploracao_visitas').select('*').eq('usuario_id',usuarioId),
+      supabase.from('exploracao_pontos').select('id,local_id,codigo,nome,descricao,tipo,icone,requisito_exploracao,requisito_tribo,pista,xp_recompensa,uso_unico,ativo,ordem').eq('ativo',true).order('ordem'),
       supabase.from('exploracao_segredos').select('*').eq('ativo',true),
-      supabase.from('exploracao_descobertas').select('*'),
+      supabase.from('exploracao_descobertas').select('*').eq('usuario_id',usuarioId),
       supabase.from('colecoes_catalogo').select('*').eq('ativo',true).order('categoria').order('ordem'),
-      supabase.from('colecoes_usuarios').select('*'),
+      supabase.from('colecoes_usuarios').select('*').eq('usuario_id',usuarioId),
+      supabase.from('perfis').select('id,usuario,nome_personagem,tribo,ano,nivel,xp,exploracao,avatar_url,cargo').eq('id',usuarioId).maybeSingle(),
     ])
-    setLocais(l.data||[]);setVisitas(v.data||[]);setPontos(p.data||[]);setSegredos(s.data||[]);setDescobertas(d.data||[]);setCatalogo(c.data||[]);setMinhasColecoes(mc.data||[])
+    if([l,v,p,s,d,c,mc,perfilAtual].some(r=>r.error)){setAviso('Não foi possível atualizar todos os registros da exploração.');return}
+    setLocais(l.data||[]);setVisitas(v.data||[]);setPontos((p.data||[]).map(item=>({...item,resposta_enigma:item.tipo==='enigma'?true:null})));setSegredos(s.data||[]);setDescobertas(d.data||[]);setCatalogo(c.data||[]);setMinhasColecoes(mc.data||[])
+    if(perfilAtual.data)setPerfil(perfilAtual.data)
   }
 
   const visitados=new Set(visitas.map(v=>v.local_id))
   const pontosDescobertos=new Set(descobertas.filter(d=>d.ponto_id).map(d=>d.ponto_id))
   const segredosDescobertos=new Set(descobertas.filter(d=>d.segredo_id).map(d=>d.segredo_id))
   const colecoesMap=new Map(minhasColecoes.map(c=>[c.colecao_id,c]))
-  const percentual=locais.length?Math.round((visitados.size/locais.length)*100):0
-  const percentualColecao=catalogo.length?Math.round((minhasColecoes.length/catalogo.length)*100):0
+  const percentual=locais.length?Math.round((locais.filter(l=>visitados.has(l.id)).length/locais.length)*100):0
+  const percentualColecao=catalogo.length?Math.round((catalogo.filter(c=>colecoesMap.has(c.id)).length/catalogo.length)*100):0
   const localPontos=localAtual?pontos.filter(p=>p.local_id===localAtual.id):[]
   const locaisDoMapa=useMemo(()=>locais.filter(local=>local.ambiente===ambienteMapa&&!local.secreto),[locais,ambienteMapa])
   const colecoesFiltradas=useMemo(()=>catalogo.filter(c=>{
@@ -82,14 +87,21 @@ export default function ExploracaoColecoesStandalone(){
   }
 
   async function entrar(local){
+    if(acaoPendente.current)return
+    acaoPendente.current=true
+    try{
     setAviso('')
     const {data,error}=await supabase.rpc('exploracao_acessar_local',{p_local:local.id})
     if(error){setAviso(error.message);return}
     if(!data?.liberado){setAviso(data?.motivo||'Local bloqueado.');return}
     setLocalAtual(local);setAba('local');await carregarTudo()
+    }catch{setAviso('Não foi possível confirmar a visita. Tente novamente.')}finally{acaoPendente.current=false}
   }
 
   async function interagir(ponto){
+    if(acaoPendente.current)return
+    acaoPendente.current=true
+    try{
     setAviso('')
     const resposta=respostas[ponto.id]?.trim()||null
     const {data,error}=await supabase.rpc('exploracao_interagir',{p_ponto:ponto.id,p_resposta:resposta})
@@ -99,6 +111,7 @@ export default function ExploracaoColecoesStandalone(){
     if(data?.colecao)texto+=` Item registrado: ${data.colecao}.`
     setAviso(texto)
     await carregarTudo()
+    }catch{setAviso('Não foi possível confirmar a descoberta. Confira o Códice antes de repetir.')}finally{acaoPendente.current=false}
   }
 
   if(carregando)return <main className="exp-shell"><p>Preparando o mapa e o Códice...</p></main>
