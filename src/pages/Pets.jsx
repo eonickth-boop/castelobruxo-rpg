@@ -241,33 +241,7 @@ export default function Pets({
     setProcessandoId(registro.id)
     setMensagem('')
 
-    const idsAtivos = meusPets
-      .filter((item) => item.equipado && item.id !== registro.id)
-      .map((item) => item.id)
-
-    if (idsAtivos.length > 0) {
-      const { error } = await supabase
-        .from('pets_usuarios')
-        .update({ equipado: false })
-        .in('id', idsAtivos)
-
-      if (error) {
-        setMensagem('Não foi possível trocar o companheiro ativo.')
-        setProcessandoId(null)
-        return
-      }
-    }
-
-    const { data, error } = await supabase
-      .from('pets_usuarios')
-      .update({
-        equipado: true,
-        ultima_interacao: new Date().toISOString(),
-        atualizado_em: new Date().toISOString(),
-      })
-      .eq('id', registro.id)
-      .select(selecaoPetUsuario)
-      .single()
+    const { error } = await supabase.rpc('equipar_companheiro', { p_registro_id: registro.id })
 
     if (error) {
       setMensagem('Não foi possível equipar este pet.')
@@ -275,6 +249,7 @@ export default function Pets({
       return
     }
 
+    const data = { ...registro, equipado: true }
     setMeusPets((estadoAtual) =>
       estadoAtual.map((item) =>
         item.id === data.id
