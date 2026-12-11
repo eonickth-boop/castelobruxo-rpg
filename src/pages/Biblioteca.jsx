@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import Livro from './Livro'
 import '../styles/biblioteca.css'
@@ -29,6 +29,7 @@ export default function Biblioteca({ onVoltar }) {
   const [carregando, setCarregando] = useState(true)
   const [livroAbrindoId, setLivroAbrindoId] = useState(null)
   const [acaoId, setAcaoId] = useState(null)
+  const acaoPendente = useRef(false)
   const [mensagem, setMensagem] = useState('')
   const [emprestimos, setEmprestimos] = useState([])
   const [nomeEstudante, setNomeEstudante] = useState('')
@@ -53,7 +54,7 @@ export default function Biblioteca({ onVoltar }) {
     if (!auth?.user) { setEmprestimos([]); setNomeEstudante(''); return }
     const [{ data: perfil }, { data, error }] = await Promise.all([
       supabase.from('perfis').select('nome_personagem, usuario').eq('id', auth.user.id).maybeSingle(),
-      supabase.from('biblioteca_emprestimos').select('id, livro_id, emprestado_em, devolucao_prevista, livros(titulo, autor)').is('devolvido_em', null).order('emprestado_em', { ascending: true }),
+      supabase.from('biblioteca_emprestimos').select('id, livro_id, emprestado_em, devolucao_prevista, livros(titulo, autor)').eq('usuario_id', auth.user.id).is('devolvido_em', null).order('emprestado_em', { ascending: true }),
     ])
     setNomeEstudante(perfil?.nome_personagem || perfil?.usuario || 'Estudante')
     if (error) { console.error(error); setMensagem('Não foi possível carregar seu cartão da biblioteca.'); return }
@@ -69,19 +70,35 @@ export default function Biblioteca({ onVoltar }) {
   }
 
   async function emprestar(livro) {
+    if (acaoPendente.current || emprestimos.length >= LIMITE_CARTAO) return
+    acaoPendente.current = true
     setAcaoId(livro.id); setMensagem('')
+    try {
     const { error } = await supabase.rpc('emprestar_livro', { p_livro_id: livro.id })
     if (error) setMensagem(error.message || 'Não foi possível emprestar o livro.')
     else { setMensagem(`“${livro.titulo}” foi registrado no seu cartão por 14 dias.`); await carregarEmprestimos() }
-    setAcaoId(null)
+    } catch {
+      setMensagem('Não foi possível confirmar o empréstimo. Reabra o cartão antes de tentar novamente.')
+    } finally {
+      acaoPendente.current = false
+      setAcaoId(null)
+    }
   }
 
   async function devolver(emprestimo) {
+    if (acaoPendente.current) return
+    acaoPendente.current = true
     setAcaoId(emprestimo.livro_id); setMensagem('')
+    try {
     const { error } = await supabase.rpc('devolver_livro', { p_emprestimo_id: emprestimo.id })
     if (error) setMensagem(error.message || 'Não foi possível devolver o livro.')
     else { setMensagem('Livro devolvido. A linha foi apagada do cartão.'); await carregarEmprestimos() }
-    setAcaoId(null)
+    } catch {
+      setMensagem('Não foi possível confirmar a devolução. Reabra o cartão antes de tentar novamente.')
+    } finally {
+      acaoPendente.current = false
+      setAcaoId(null)
+    }
   }
 
   const categorias = useMemo(() => ['Todos', ...new Set(livros.map(l => l.categoria).filter(Boolean))], [livros])
