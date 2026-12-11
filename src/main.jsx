@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './styles/mobile-final.css'
-import { iniciarPontePerfilSocial } from './socialProfileBridge.jsx'
 import { iniciarProtecaoMercado } from './marketAvailabilityGuard.js'
 
 const root = createRoot(document.getElementById('root'))
@@ -27,7 +26,7 @@ if(path.startsWith('/jornal')){const{default:Pagina}=await import('./pages/Jorna
 if(path.startsWith('/admin-profissoes')){const{default:Pagina}=await import('./pages/PainelProfissoesAdmin.jsx');await renderizarPagina(Pagina,SidebarGlobal);return}
 if(path.startsWith('/profissoes')){const{default:Pagina}=await import('./pages/Profissoes.jsx');await renderizarPagina(Pagina,SidebarGlobal);return}
 if(path.startsWith('/dormitorio')){window.location.replace('/');return}
-const{default:App}=await import('./App.jsx');root.render(<StrictMode><SidebarGlobal/><App/></StrictMode>);iniciarPontePerfilSocial();const destino=new URLSearchParams(window.location.search).get('pagina');if(destino){window.setTimeout(()=>{window.dispatchEvent(new CustomEvent('castelobruxo:navegar',{detail:{pagina:destino}}));window.history.replaceState({},'','/')},250)}}catch(error){mostrarErro(error)}}
+const{default:App}=await import('./App.jsx');root.render(<StrictMode><SidebarGlobal/><App/></StrictMode>)}catch(error){mostrarErro(error)}}
 iniciarProtecaoMercado()
 iniciar()
 // publicação pública: não usar URLs técnicas de deployment

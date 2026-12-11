@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/cms-conteudo.css'
+import FotoGaleria from '../components/perfil/FotoGaleria'
 
 export default function CmsConteudo({ perfil, onVoltar }) {
   const [aba, setAba] = useState('midias')
@@ -15,11 +16,12 @@ export default function CmsConteudo({ perfil, onVoltar }) {
   const administrador = ['administrador', 'admin'].includes(
     String(perfil?.cargo || '').toLowerCase(),
   )
+  const moderador = administrador || perfil?.cargo === 'professor'
 
   useEffect(() => {
-    if (administrador) carregarDados()
+    if (moderador) carregarDados()
     else setCarregando(false)
-  }, [administrador])
+  }, [moderador])
 
   async function carregarDados() {
     setCarregando(true)
@@ -27,7 +29,7 @@ export default function CmsConteudo({ perfil, onVoltar }) {
 
     const [resultadoMidias, resultadoPets] = await Promise.all([
       supabase.rpc('listar_midias_pendentes_administracao'),
-      supabase.rpc('listar_pets_administracao'),
+      administrador ? supabase.rpc('listar_pets_administracao') : Promise.resolve({ data: [] }),
     ])
 
     if (resultadoMidias.error) {
@@ -135,7 +137,7 @@ export default function CmsConteudo({ perfil, onVoltar }) {
     await carregarDados()
   }
 
-  if (!administrador) {
+  if (!moderador) {
     return (
       <main className="cms-pagina">
         <button type="button" onClick={onVoltar}>← Voltar</button>
@@ -168,13 +170,13 @@ export default function CmsConteudo({ perfil, onVoltar }) {
           🖼️ Mídias de perfil
         </button>
 
-        <button
+        {administrador && <button
           type="button"
           className={aba === 'pets' ? 'ativo' : ''}
           onClick={() => setAba('pets')}
         >
           🐾 Catálogo de pets
-        </button>
+        </button>}
       </nav>
 
       {mensagem && <p className="cms-mensagem">{mensagem}</p>}
@@ -195,7 +197,7 @@ export default function CmsConteudo({ perfil, onVoltar }) {
           {midiasFiltradas.map((item) => (
             <article key={item.id} className="cms-card">
               <div className="cms-imagem">
-                <img src={item.url_arquivo} alt={item.tipo} />
+                <FotoGaleria url={item.url_arquivo} alt={item.tipo} />
               </div>
 
               <div className="cms-card-corpo">

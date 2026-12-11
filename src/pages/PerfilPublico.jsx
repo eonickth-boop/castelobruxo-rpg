@@ -4,6 +4,7 @@ import '../styles/perfil-publico.css'
 import '../styles/perfil-personalizacao.css'
 import CompanheiroPublico from '../components/perfil/CompanheiroPublico'
 import AlbumPersonagem from '../components/perfil/AlbumPersonagem'
+import PainelSocialPerfil from '../components/perfil/PainelSocialPerfil'
 
 const configuracaoInicial = {
   bio: '',
@@ -349,7 +350,7 @@ export default function PerfilPublico({
       usuario_id: perfil.id,
       bio: configuracao.bio.trim(),
       titulo: configuracao.titulo.trim(),
-      banner_url: configuracao.banner_url.trim(),
+      banner_url: temasPerfil.some(t=>t.imagem===configuracao.banner_url) ? configuracao.banner_url : '',
       perfil_visivel: Boolean(
         configuracao.perfil_visivel,
       ),
@@ -480,9 +481,8 @@ export default function PerfilPublico({
     diarioExibido,
     proprio,
   ) {
-    const banner = normalizarUrl(
-      configExibida.banner_url || perfilExibido.banner_url,
-    )
+    const temaEscolhido = temasPerfil.find(t => t.imagem === configExibida.banner_url)
+    const banner = normalizarUrl(temaEscolhido?.imagem || perfilExibido.banner_url)
     const tema = temasPerfil.find(t => t.imagem === banner)
     const avatar = normalizarUrl(
       perfilExibido.avatar_url,
@@ -571,6 +571,7 @@ export default function PerfilPublico({
               </div>
             )}
           </div>
+          {proprio && <div className="perfil-social-acoes-proprias"><button type="button" onClick={() => window.dispatchEvent(new CustomEvent('castelobruxo:navegar',{detail:{pagina:'uploads-perfil'}}))}>Adicionar foto ao perfil</button><button type="button" onClick={alternarEdicao}>Editar perfil</button></div>}
 
           <div className="perfil-vivo-bio">
             <p>
@@ -743,21 +744,7 @@ export default function PerfilPublico({
                 />
               </label>
 
-              <label>
-                <span>URL ou caminho do banner</span>
-                <input
-                  type="text"
-                  value={configuracao.banner_url}
-                  onChange={(event) =>
-                    atualizarCampo(
-                      'banner_url',
-                      event.target.value,
-                    )
-                  }
-                  placeholder="/assets/perfis/banner.png"
-                  disabled={salvando}
-                />
-              </label>
+              <p className="perfil-personalizacao-dica">Para usar uma imagem própria como banner, envie-a pela opção Adicionar foto ao perfil. As imagens personalizadas precisam de aprovação.</p>
 
               <div className="perfil-publico-opcoes">
                 {[
@@ -812,7 +799,8 @@ export default function PerfilPublico({
           </section>
         )}
 
-        <AlbumPersonagem usuarioId={perfilExibido.id} />
+        <PainelSocialPerfil perfilAtual={perfil} perfilExibido={perfilExibido} proprio={proprio} />
+        <AlbumPersonagem key={perfilExibido.id} usuarioId={perfilExibido.id} proprio={proprio} />
         <section className="perfil-timeline">
           <div className="perfil-secao-cabecalho">
             <div>

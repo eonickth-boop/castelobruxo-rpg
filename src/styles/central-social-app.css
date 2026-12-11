@@ -1,4 +1,8 @@
 :root{--cb-social-azul:#071a35;--cb-social-azul2:#0d2b55;--cb-social-fundo:#eef3f8;--cb-social-linha:#d7e0ea;--cb-social-texto:#142033}
+.cb-social-app .cb-social-conteudo-direto{overflow-y:auto;overflow-x:hidden;min-width:0;}
+.cb-social-app .cb-social-conteudo-direto > main{width:100%;max-width:100%;min-width:0;margin:0;box-sizing:border-box;}
+.cb-social-topo-acoes{display:flex;align-items:center;gap:8px}.cb-social-topo-acoes button{padding:8px 12px;border:1px solid var(--cb-social-linha);border-radius:10px;background:#fff;color:var(--cb-social-azul);cursor:pointer}
+.cb-social-app .cb-social-app-inferior{grid-template-columns:repeat(6,minmax(0,1fr))}
 *{box-sizing:border-box}
 html:has(.cb-social-app),body:has(.cb-social-app),body.cb-com-sidebar:has(.cb-social-app){margin:0!important;padding:0!important;width:100%!important;max-width:none!important;overflow:hidden!important;background:var(--cb-social-fundo)!important}
 body:has(.cb-social-app) .cb-sidebar-global,body:has(.cb-social-app) .cb-sidebar-toggle,body:has(.cb-social-app) .cb-sidebar-overlay{display:none!important}

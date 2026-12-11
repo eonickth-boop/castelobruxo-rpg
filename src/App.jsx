@@ -69,6 +69,15 @@ function App() {
   const [aulaSelecionada, setAulaSelecionada] = useState(null)
   const [localMapaSelecionado, setLocalMapaSelecionado] = useState(null)
   const [petSelecionado, setPetSelecionado] = useState(null)
+  const destinoInicial = useRef(new URLSearchParams(window.location.search).get('pagina'))
+
+  useEffect(() => {
+    if (!sessao?.user || perfil?.id !== sessao.user.id || !destinoInicial.current) return
+    const destino = destinoInicial.current
+    destinoInicial.current = null
+    window.dispatchEvent(new CustomEvent('castelobruxo:navegar', { detail: { pagina: destino } }))
+    window.history.replaceState({}, '', '/')
+  }, [sessao, perfil])
 
   useEffect(() => {
     function navegarPelaSidebar(evento) {
@@ -1087,7 +1096,7 @@ function App() {
       <UploadsPerfil
         perfil={perfil}
         onVoltar={() => {
-          setPagina('perfil')
+          setPagina('perfil-publico')
           setMensagem('')
         }}
       />

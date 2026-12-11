@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/uploads-perfil.css'
+import FotoGaleria, { BUCKET_GALERIA } from '../components/perfil/FotoGaleria'
 
 function extensaoArquivo(arquivo) {
   const partes = arquivo.name.split('.')
@@ -42,7 +43,7 @@ export default function UploadsPerfil({ perfil, onVoltar }) {
       return
     }
 
-    if (!arquivo.type.startsWith('image/')) {
+    if (!['image/jpeg','image/png','image/webp'].includes(arquivo.type)) {
       setMensagem('Envie apenas arquivos de imagem.')
       return
     }
@@ -56,9 +57,10 @@ export default function UploadsPerfil({ perfil, onVoltar }) {
 
     const extensao = extensaoArquivo(arquivo)
     const caminho = `${perfil.id}/${tipo}-${crypto.randomUUID()}.${extensao}`
+    const bucket = tipo === 'galeria' ? BUCKET_GALERIA : 'midias-perfis'
 
     const { error: erroUpload } = await supabase.storage
-      .from('midias-perfis')
+      .from(bucket)
       .upload(caminho, arquivo, {
         cacheControl: '3600',
         upsert: false,
@@ -71,7 +73,7 @@ export default function UploadsPerfil({ perfil, onVoltar }) {
     }
 
     const { data: urlPublica } = supabase.storage
-      .from('midias-perfis')
+      .from(bucket)
       .getPublicUrl(caminho)
 
     const { error: erroRegistro } = await supabase
@@ -130,12 +132,15 @@ export default function UploadsPerfil({ perfil, onVoltar }) {
           <input
             id="arquivo-midia"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             onChange={(evento) =>
               setArquivo(evento.target.files?.[0] ?? null)
             }
           />
 
+          <p>
+            Envie somente ilustrações, avatares ou cenas fictícias do personagem. Evite fotos reais de pessoas, documentos, endereços ou informações pessoais.
+          </p>
           <p>
             Limite de 5 MB. Todas as imagens precisam ser aprovadas
             pela administração antes de aparecerem publicamente.
@@ -164,7 +169,7 @@ export default function UploadsPerfil({ perfil, onVoltar }) {
           ) : (
             galeria.map((item) => (
               <article key={item.id}>
-                <img src={item.url_arquivo} alt={item.tipo} />
+                <FotoGaleria url={item.url_arquivo} alt={item.tipo} />
                 <div>
                   <strong>{item.tipo}</strong>
                   <span>Status: {item.status}</span>

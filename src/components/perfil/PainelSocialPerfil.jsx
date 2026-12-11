@@ -34,7 +34,8 @@ export default function PainelSocialPerfil({ perfilAtual, perfilExibido, proprio
   const idsComuns = [...amigosAtual].filter(id => amigosOutro.has(id))
   const mapa = new Map(perfis.map(p => [p.id,p]))
   const comuns = idsComuns.map(id => mapa.get(id)).filter(Boolean).slice(0,6)
-  const fotos = publicacoes.filter(p => p.imagem_url)
+  // A galeria moderada é o único lugar de fotos no perfil público.
+  const publicacoesTexto = publicacoes.filter(p => p.conteudo)
 
   async function rpc(nomeRpc, params, texto) {
     const { error } = await supabase.rpc(nomeRpc, params)
@@ -55,7 +56,7 @@ export default function PainelSocialPerfil({ perfilAtual, perfilExibido, proprio
     setAviso(error ? 'Não foi possível enviar a denúncia.' : 'Denúncia enviada para análise.')
   }
 
-  if (proprio) return <section className="perfil-social-integrado"><header><div><small>Vida social</small><h2>Meu espaço na comunidade</h2></div><button onClick={() => { window.location.href = '/mural' }}>Nova publicação</button></header><div className="perfil-social-resumo"><article><strong>{amizades.filter(a => a.status === 'aceita' && [a.solicitante_id,a.destinatario_id].includes(perfilAtual.id)).length}</strong><span>amigos</span></article><article><strong>{publicacoes.length}</strong><span>publicações recentes</span></article><article><strong>{fotos.length}</strong><span>fotos recentes</span></article></div>{fotos.length > 0 && <div className="perfil-social-fotos">{fotos.slice(0,6).map(p => <img key={p.id} src={p.imagem_url} alt="Foto publicada" />)}</div>}</section>
+  if (proprio) return <section className="perfil-social-integrado"><header><div><small>Vida social</small><h2>Meu espaço na comunidade</h2></div><button onClick={() => { window.location.href = '/mural' }}>Nova publicação</button></header><div className="perfil-social-resumo"><article><strong>{amigosAtual.size}</strong><span>amigos</span></article><article><strong>{publicacoes.length}</strong><span>publicações recentes</span></article></div><div className="perfil-publicacoes-sociais"><h3>Minhas publicações</h3>{publicacoesTexto.length ? publicacoesTexto.slice(0,6).map(p=><article key={p.id}><p>{p.conteudo}</p><small>{formatar(p.criado_em)} · {p.visibilidade}</small></article>) : <p>Nenhuma publicação ainda.</p>}</div></section>
 
   const recebido = amizade?.status === 'pendente' && amizade.destinatario_id === perfilAtual.id
   const enviado = amizade?.status === 'pendente' && amizade.solicitante_id === perfilAtual.id
@@ -74,6 +75,6 @@ export default function PainelSocialPerfil({ perfilAtual, perfilExibido, proprio
     {aviso && <p className="perfil-social-aviso">{aviso}</p>}
     <div className="perfil-social-resumo"><article><strong>{amizade?.status === 'aceita' ? 'Amigos' : amizade?.status === 'pendente' ? 'Pendente' : 'Sem vínculo'}</strong><span>relação atual</span></article><article><strong>{idsComuns.length}</strong><span>amigos em comum</span></article><article><strong>{publicacoes.length}</strong><span>publicações recentes</span></article></div>
     {comuns.length > 0 && <div className="perfil-amigos-comuns"><h3>Amigos em comum</h3><div>{comuns.map(p => <span key={p.id}>{p.avatar_url ? <img src={p.avatar_url} alt="" /> : nome(p)[0]}<small>{nome(p)}</small></span>)}</div></div>}
-    {publicacoes.length > 0 && <div className="perfil-publicacoes-sociais"><header><h3>Publicações recentes</h3><button onClick={() => { window.location.href = '/mural' }}>Ver mural</button></header>{publicacoes.slice(0,6).map(p => <article key={p.id}>{p.imagem_url && <img src={p.imagem_url} alt="Foto publicada" />}<p>{p.conteudo}</p><small>{formatar(p.criado_em)} · {p.visibilidade}</small></article>)}</div>}
+    {publicacoesTexto.length > 0 && <div className="perfil-publicacoes-sociais"><header><h3>Publicações recentes</h3><button onClick={() => { window.location.href = '/mural' }}>Ver mural</button></header>{publicacoesTexto.slice(0,6).map(p => <article key={p.id}><p>{p.conteudo}</p><small>{formatar(p.criado_em)} · {p.visibilidade}</small></article>)}</div>}
   </section>
 }

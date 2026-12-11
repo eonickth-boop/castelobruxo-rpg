@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../services/supabase'
+import FotoGaleria from './FotoGaleria'
 
-export default function AlbumPersonagem({ usuarioId }) {
+export default function AlbumPersonagem({ usuarioId, proprio = false }) {
   const [imagens, setImagens] = useState([])
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function AlbumPersonagem({ usuarioId }) {
     return () => { ativo = false }
   }, [usuarioId])
 
-  if (imagens.length === 0) return null
+  if (imagens.length === 0 && !proprio) return null
 
   return (
     <section className="perfil-album">
@@ -42,11 +43,14 @@ export default function AlbumPersonagem({ usuarioId }) {
         <span>{imagens.length} imagens</span>
       </header>
 
+      {proprio && <p>As fotos do seu personagem aparecem aqui depois da aprovação. Não envie imagens pessoais ou informações identificáveis.</p>}
+      {imagens.length === 0 && <p>Nenhuma foto aprovada ainda.</p>}
+
       <div className="perfil-album-grade">
         {imagens.map((imagem) => (
-          <img
+          <FotoGaleria
             key={imagem.id}
-            src={imagem.url_arquivo}
+            url={imagem.url_arquivo}
             alt="Registro do personagem"
           />
         ))}
