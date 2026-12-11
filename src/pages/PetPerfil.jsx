@@ -60,7 +60,7 @@ export default function PetPerfil({
   )
 
   async function interagir(tipo) {
-    if (!registro?.id) return
+    if (!registro?.id || processando || !['alimentar', 'brincar', 'cuidar'].includes(tipo)) return
 
     setProcessando(tipo)
     setMensagem('')

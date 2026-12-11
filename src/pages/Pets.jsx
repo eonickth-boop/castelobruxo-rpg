@@ -199,6 +199,7 @@ export default function Pets({
   }, [catalogo, filtro, idsAdotados])
 
   async function adotarPet(pet) {
+    if (processandoId || idsAdotados.has(pet.id) || !pet.ativo) return
     setProcessandoId(pet.id)
     setMensagem('')
 
@@ -236,6 +237,7 @@ export default function Pets({
   }
 
   async function equiparPet(registro) {
+    if (processandoId || registro.equipado) return
     setProcessandoId(registro.id)
     setMensagem('')
 
@@ -485,7 +487,7 @@ export default function Pets({
                     <button
                       type="button"
                       onClick={() => adotarPet(pet)}
-                      disabled={processandoId === pet.id}
+                      disabled={Boolean(processandoId)}
                     >
                       {processandoId === pet.id
                         ? 'Adotando...'
@@ -504,7 +506,7 @@ export default function Pets({
                         <button
                           type="button"
                           onClick={() => equiparPet(registro)}
-                          disabled={processandoId === registro.id}
+                          disabled={Boolean(processandoId)}
                         >
                           Equipar
                         </button>
