@@ -1,3 +1,4 @@
+import FotoGaleria from '../components/perfil/FotoGaleria'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/disciplina.css'
@@ -193,7 +194,7 @@ export default function Disciplina({
       <header className="disciplina-header">
         <div className="disciplina-header-professor">
           {professor?.avatar_url ? (
-            <img src={professor.avatar_url} alt={nomeProfessor} />
+            <FotoGaleria url={professor.avatar_url} alt={nomeProfessor} />
           ) : (
             <span>👩‍🏫</span>
           )}

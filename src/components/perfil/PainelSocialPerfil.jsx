@@ -1,3 +1,4 @@
+import FotoGaleria from './FotoGaleria'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../services/supabase'
 import '../../styles/social-integracoes.css'
@@ -74,7 +75,7 @@ export default function PainelSocialPerfil({ perfilAtual, perfilExibido, proprio
     </div></header>
     {aviso && <p className="perfil-social-aviso">{aviso}</p>}
     <div className="perfil-social-resumo"><article><strong>{amizade?.status === 'aceita' ? 'Amigos' : amizade?.status === 'pendente' ? 'Pendente' : 'Sem vínculo'}</strong><span>relação atual</span></article><article><strong>{idsComuns.length}</strong><span>amigos em comum</span></article><article><strong>{publicacoes.length}</strong><span>publicações recentes</span></article></div>
-    {comuns.length > 0 && <div className="perfil-amigos-comuns"><h3>Amigos em comum</h3><div>{comuns.map(p => <span key={p.id}>{p.avatar_url ? <img src={p.avatar_url} alt="" /> : nome(p)[0]}<small>{nome(p)}</small></span>)}</div></div>}
+    {comuns.length > 0 && <div className="perfil-amigos-comuns"><h3>Amigos em comum</h3><div>{comuns.map(p => <span key={p.id}>{p.avatar_url ? <FotoGaleria url={p.avatar_url} alt="" /> : nome(p)[0]}<small>{nome(p)}</small></span>)}</div></div>}
     {publicacoesTexto.length > 0 && <div className="perfil-publicacoes-sociais"><header><h3>Publicações recentes</h3><button onClick={() => { window.location.href = '/mural' }}>Ver mural</button></header>{publicacoesTexto.slice(0,6).map(p => <article key={p.id}><p>{p.conteudo}</p><small>{formatar(p.criado_em)} · {p.visibilidade}</small></article>)}</div>}
   </section>
 }

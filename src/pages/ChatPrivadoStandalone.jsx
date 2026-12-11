@@ -1,3 +1,4 @@
+import FotoGaleria from '../components/perfil/FotoGaleria'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/chat-privado.css'
@@ -134,7 +135,7 @@ export default function ChatPrivadoStandalone() {
     <header className="chat-topo"><button onClick={()=>location.href='/comunidade'}>← Comunidade</button><div><small>Checkpoint 14.2</small><h1>Conversas privadas</h1><p>Mensagens rápidas entre personagens, protegidas e em tempo real.</p></div></header>
     {aviso && <p className="chat-aviso">{aviso}</p>}
     <section className="chat-layout">
-      <aside className="chat-lista"><input value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar conversa" />{filtradas.length===0?<p>Nenhuma conversa ainda. Inicie uma pela Comunidade.</p>:filtradas.map(c=><button key={c.id} className={selecionada?.id===c.id?'ativo':''} onClick={()=>abrir(c)}>{c.outro?.avatar_url?<img src={c.outro.avatar_url} alt=""/>:<span>{(c.outro?.nome_personagem||c.outro?.usuario||'?')[0]}</span>}<div><strong>{c.outro?.nome_personagem||c.outro?.usuario}</strong><small>{c.ultima?.apagada?'Mensagem apagada':c.ultima?.conteudo||'Conversa iniciada'}</small></div>{c.naoLidas>0&&<b>{c.naoLidas}</b>}</button>)}</aside>
+      <aside className="chat-lista"><input value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar conversa" />{filtradas.length===0?<p>Nenhuma conversa ainda. Inicie uma pela Comunidade.</p>:filtradas.map(c=><button key={c.id} className={selecionada?.id===c.id?'ativo':''} onClick={()=>abrir(c)}>{c.outro?.avatar_url?<FotoGaleria url={c.outro.avatar_url} alt=""/>:<span>{(c.outro?.nome_personagem||c.outro?.usuario||'?')[0]}</span>}<div><strong>{c.outro?.nome_personagem||c.outro?.usuario}</strong><small>{c.ultima?.apagada?'Mensagem apagada':c.ultima?.conteudo||'Conversa iniciada'}</small></div>{c.naoLidas>0&&<b>{c.naoLidas}</b>}</button>)}</aside>
       <section className="chat-conversa">
         {!selecionada?<div className="chat-vazio"><h2>Escolha uma conversa</h2><p>Abra uma amizade pela Central Social para começar.</p></div>:<>
           <header className="chat-cabecalho"><div><strong>{selecionada.outro?.nome_personagem||selecionada.outro?.usuario}</strong><small>@{selecionada.outro?.usuario} · {selecionada.outro?.tribo||'Sem tribo'}</small></div><button onClick={silenciar}>{selecionada.estado?.silenciada?'Reativar':'Silenciar'}</button></header>

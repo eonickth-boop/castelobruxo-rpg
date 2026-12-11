@@ -1,3 +1,4 @@
+import FotoGaleria from '../perfil/FotoGaleria'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../../services/supabase'
 
@@ -463,8 +464,8 @@ export default function AlunosProfessor({
               >
                 <div className="painel-aluno-identidade">
                   {avatar ? (
-                    <img
-                      src={avatar}
+                    <FotoGaleria
+                      url={avatar}
                       alt={`Avatar de ${aluno.nome_personagem}`}
                     />
                   ) : (

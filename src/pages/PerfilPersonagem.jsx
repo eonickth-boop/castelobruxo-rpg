@@ -1,3 +1,4 @@
+import FotoGaleria from '../components/perfil/FotoGaleria'
 import Notificacao from '../components/Notificacao'
 import '../styles/perfil-personagem.css'
 
@@ -102,8 +103,8 @@ export default function PerfilPersonagem({
 
             <div className="perfil-foto">
               {perfil?.avatar_url ? (
-                <img
-                  src={perfil.avatar_url}
+                <FotoGaleria
+                  url={perfil.avatar_url}
                   alt={nomeExibido}
                 />
               ) : (

@@ -1,3 +1,4 @@
+import FotoGaleria from './components/perfil/FotoGaleria'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './services/supabase'
 import './App.css'
@@ -1608,8 +1609,8 @@ const cardsSistema = [
               }}
             >
               {perfil.avatar_url ? (
-                <img
-                  src={perfil.avatar_url}
+                <FotoGaleria
+                  url={perfil.avatar_url}
                   alt={nomeExibido}
                   style={{
                     width: '100%',

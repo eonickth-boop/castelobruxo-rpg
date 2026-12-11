@@ -1,3 +1,4 @@
+import FotoGaleria, { useMidiaModerada } from '../components/perfil/FotoGaleria'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/perfil-publico.css'
@@ -26,6 +27,11 @@ const temasPerfil = [
   { nome: 'Jardim luminoso', imagem: '/assets/checkpoint-15/fotografias/jardim-luminoso-florescendo.png', cor: '#e4cf92' },
   { nome: 'Castelo em tempestade', imagem: '/assets/checkpoint-15/fotografias/tempestade-sobre-o-castelo.png', cor: '#b5c5e4' },
 ]
+
+function BannerModerado({ url }) {
+  const imagem = useMidiaModerada(url)
+  return <div className="perfil-vivo-banner" style={imagem ? {backgroundImage:`linear-gradient(rgba(10,15,11,.18),rgba(10,15,11,.82)),url("${imagem}")`} : undefined}/>
+}
 
 function normalizarUrl(url) {
   if (!url) return ''
@@ -512,24 +518,12 @@ export default function PerfilPublico({
     return (
       <>
         <section className="perfil-vivo" style={tema ? {'--perfil-acento': tema.cor} : undefined}>
-          <div
-            className="perfil-vivo-banner"
-            style={
-              banner
-                ? {
-                    backgroundImage: `linear-gradient(
-                      rgba(10, 15, 11, 0.18),
-                      rgba(10, 15, 11, 0.82)
-                    ), url("${banner}")`,
-                  }
-                : undefined
-            }
-          />
+          <BannerModerado url={banner}/>
 
           <div className="perfil-vivo-cabecalho">
             <div className="perfil-vivo-avatar">
               {avatar ? (
-                <img src={avatar} alt={nomeExibido} />
+                <FotoGaleria url={avatar} alt={nomeExibido} />
               ) : (
                 <span>👤</span>
               )}
@@ -1135,8 +1129,8 @@ export default function PerfilPublico({
                   <article key={item.perfil.id}>
                     <div className="perfil-lista-avatar">
                       {avatar ? (
-                        <img
-                          src={avatar}
+                        <FotoGaleria
+                          url={avatar}
                           alt={
                             item.perfil.nome_personagem ||
                             item.perfil.usuario

@@ -1,3 +1,4 @@
+import FotoGaleria from '../components/perfil/FotoGaleria'
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
 import StudentDesk from '../components/studentDesk/StudentDesk'
@@ -75,7 +76,7 @@ export default function HomeCastelobruxo({
         <div className="cb-home-papel">
           <div className="cb-home-avatar">
             {perfil.avatar_url ? (
-              <img src={perfil.avatar_url} alt={nome} />
+              <FotoGaleria url={perfil.avatar_url} alt={nome} />
             ) : (
               <span>👤</span>
             )}

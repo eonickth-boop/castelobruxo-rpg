@@ -1,3 +1,4 @@
+import FotoGaleria from '../components/perfil/FotoGaleria'
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../services/supabase'
 import '../styles/aulas.css'
@@ -323,8 +324,8 @@ export default function Aulas({ onVoltar, onAbrirDisciplina }) {
 
                     <div className="disciplina-professor">
                       {professor?.avatar_url ? (
-                        <img
-                          src={professor.avatar_url}
+                        <FotoGaleria
+                          url={professor.avatar_url}
                           alt={
                             professor.nome_personagem ||
                             professor.usuario
