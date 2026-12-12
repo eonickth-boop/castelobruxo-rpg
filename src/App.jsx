@@ -2,6 +2,7 @@ import FotoGaleria from './components/perfil/FotoGaleria'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from './services/supabase'
 import './App.css'
+import './styles/portal-entrada.css'
 import CardItem from './components/CardItem'
 import Notificacao from './components/Notificacao'
 import Cadastro from './pages/Cadastro'
@@ -1858,63 +1859,32 @@ const cardsSistema = [
   }
 
   return (
-    <main
-      style={{
-        maxWidth: '420px',
-        margin: '60px auto',
-        padding: '24px',
-      }}
-    >
-      <h1>Castelobruxo</h1>
-      <p>Acesse os sistemas do RPG.</p>
-
-      <form onSubmit={entrar}>
-        <input
-          type="text"
-          placeholder="Nome de usuário"
-          value={usuario}
-          onChange={(evento) => setUsuario(evento.target.value)}
-          autoComplete="username"
-          style={{
-            width: '100%',
-            padding: '12px',
-            marginBottom: '12px',
-          }}
-        />
-
-        <input
-          type="password"
-          placeholder="Senha"
-          value={senha}
-          onChange={(evento) => setSenha(evento.target.value)}
-          autoComplete="current-password"
-          style={{
-            width: '100%',
-            padding: '12px',
-            marginBottom: '12px',
-          }}
-        />
-
-        <button type="submit" disabled={carregando}>
-          {carregando ? 'Entrando...' : 'Entrar'}
-        </button>
-      </form>
-
-      <button
-        type="button"
-        onClick={() => {
-          setModoCadastro(true)
-          setMensagem('')
-        }}
-        style={{
-          width: '100%',
-          marginTop: '12px',
-        }}
-      >
-        Criar conta
-      </button>
-
-     <Notificacao mensagem={mensagem} />
+    <main className="cb-portal">
+      <section className="cb-portal-capa" aria-labelledby="portal-titulo">
+        <img className="cb-portal-brasao" src="/assets/logo/castelobruxo-logo.png" alt="" />
+        <div className="cb-portal-apresentacao">
+          <p className="cb-portal-rotulo">Escola de magia · RPG</p>
+          <h1 id="portal-titulo">Castelobruxo</h1>
+          <p>Estude magia, explore o castelo e escreva a história do seu personagem.</p>
+        </div>
+      </section>
+      <section className="cb-portal-acesso" aria-labelledby="portal-acesso">
+        <div className="cb-portal-formulario">
+          <h2 id="portal-acesso">Entrar no portal</h2>
+          <form onSubmit={entrar}>
+            <label htmlFor="portal-usuario">Nome de usuário</label>
+            <input id="portal-usuario" type="text" value={usuario} onChange={evento => setUsuario(evento.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} required />
+            <label htmlFor="portal-senha">Senha</label>
+            <input id="portal-senha" type="password" value={senha} onChange={evento => setSenha(evento.target.value)} autoComplete="current-password" required />
+            <button className="cb-portal-entrar" type="submit" disabled={carregando}>{carregando ? 'Entrando…' : 'Entrar'}</button>
+          </form>
+          {mensagem && <p className="cb-portal-mensagem" role="status">{mensagem}</p>}
+          <div className="cb-portal-opcoes">
+            <button type="button" onClick={() => { setModoCadastro(true); setMensagem('') }}>Criar conta</button>
+            <a href="/guia">Como jogar</a>
+          </div>
+        </div>
+      </section>
     </main>
   )
 }
