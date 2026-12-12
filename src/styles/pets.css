@@ -287,3 +287,76 @@
     width: 100%;
   }
 }
+
+.pets-page {
+  --pets-verde: #102920;
+  --pets-ouro: #e8c98c;
+  --pets-borda: #a78a5470;
+  width: min(1240px, calc(100% - 24px));
+  overflow-wrap: anywhere;
+}
+
+.pets-page .pets-hero {
+  text-align: left;
+  background: linear-gradient(90deg, #071b15f5, #071b158c),
+    url('/assets/checkpoint-15/fotografias/primeiro-dia-em-castelobruxo.png') center 52% / cover,
+    var(--pets-verde);
+}
+
+.pets-page h1 {
+  font: 700 clamp(28px, 6vw, 62px)/1.08 Georgia, serif;
+}
+
+.pets-page :is(.pets-resumo article, .pet-ativo, .pet-card, .pets-vazio, .pets-mensagem) {
+  border-color: var(--pets-borda);
+  background: var(--pets-verde);
+}
+
+.pets-page .pet-card-ativo {
+  border-color: var(--pets-ouro);
+}
+
+.pets-page .pet-cuidado-dica {
+  margin: 14px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--pets-borda);
+  border-radius: 9px;
+  color: #fff5dd;
+  background: #204234;
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.pets-page .pet-card-acoes {
+  display: grid;
+  gap: 8px;
+}
+
+.pets-page button:focus-visible {
+  outline: 2px solid var(--pets-ouro);
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .pets-page {
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 760px) {
+  .pets-page :is(.pets-resumo, .pets-filtros) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .pets-resumo article:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pets-page :is(.pet-movimento-respirar, .pet-movimento-suave, .pet-card:hover .pet-card-imagem) {
+    animation: none;
+  }
+}

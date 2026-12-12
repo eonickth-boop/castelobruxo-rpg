@@ -111,7 +111,7 @@ export default function Pets({
   const [carregando, setCarregando] = useState(true)
   const [processandoId, setProcessandoId] = useState(null)
   const [mensagem, setMensagem] = useState('')
-  const [filtro, setFiltro] = useState('todos')
+  const [filtro, setFiltro] = useState(null)
   const [fala, setFala] = useState('')
 
   useEffect(() => {
@@ -186,17 +186,19 @@ export default function Pets({
     [meusPets],
   )
 
-  const petsExibidos = useMemo(() => {
-    if (filtro === 'meus') {
-      return catalogo.filter((pet) => idsAdotados.has(pet.id))
-    }
+  const aba = filtro ?? (meusPets.length ? 'meus' : 'disponiveis')
+  const petsExibidos = aba === 'meus'
+    ? meusPets.map((registro) => ({
+        pet: registro.pets ?? { id: registro.pet_id, nome: 'Companheiro' },
+        registro,
+      }))
+    : catalogo.filter((pet) => !idsAdotados.has(pet.id)).map((pet) => ({ pet }))
 
-    if (filtro === 'disponiveis') {
-      return catalogo.filter((pet) => !idsAdotados.has(pet.id))
-    }
-
-    return catalogo
-  }, [catalogo, filtro, idsAdotados])
+  const cuidado = companheiroAtivo && [
+    { valor: companheiroAtivo.energia ?? 100, limite: 25, dica: 'Está com pouca energia. Use Cuidar na ficha para recuperar energia.' },
+    { valor: companheiroAtivo.fome ?? 100, limite: 30, dica: 'Está com fome. Use Alimentar na ficha.' },
+    { valor: companheiroAtivo.felicidade ?? 100, limite: 35, dica: 'Está desanimado. Use Brincar na ficha.' },
+  ].find(({ valor, limite }) => valor < limite)
 
   async function adotarPet(pet) {
     if (processandoId || idsAdotados.has(pet.id) || !pet.ativo) return
@@ -232,6 +234,8 @@ export default function Pets({
     }
 
     setMeusPets((estadoAtual) => [...estadoAtual, data])
+    setFiltro('meus')
+    if (data.equipado) reagirAoClique(data)
     setMensagem(`${pet.nome} foi adotado com sucesso.`)
     setProcessandoId(null)
   }
@@ -272,10 +276,6 @@ export default function Pets({
     setFala(novaFala)
   }
 
-  function registroDoPet(petId) {
-    return meusPets.find((registro) => registro.pet_id === petId)
-  }
-
   return (
     <main className="pets-page">
       <button type="button" className="pets-voltar" onClick={onVoltar}>
@@ -283,8 +283,7 @@ export default function Pets({
       </button>
 
       <header className="pets-hero">
-        <p>Companheiros vivos</p>
-        <h1>Meus Companheiros</h1>
+        <h1>Companheiros</h1>
         <span>
           Adote, cuide e crie vínculos com as criaturas de Castelobruxo.
         </span>
@@ -312,7 +311,7 @@ export default function Pets({
         </div>
       </header>
 
-      {mensagem && <p className="pets-mensagem">{mensagem}</p>}
+      {mensagem && <p className="pets-mensagem" role="status">{mensagem}</p>}
 
       {companheiroAtivo && (
         <section className="pet-ativo pet-ativo-vivo">
@@ -357,16 +356,17 @@ export default function Pets({
             <div className="pet-barras">
               <Barra titulo="Afinidade" valor={companheiroAtivo.afinidade} />
               <Barra titulo="Energia" valor={companheiroAtivo.energia ?? 100} />
-              <Barra titulo="Fome" valor={companheiroAtivo.fome} />
+              <Barra titulo="Saciedade" valor={companheiroAtivo.fome} />
               <Barra titulo="Felicidade" valor={companheiroAtivo.felicidade} />
             </div>
 
+            {cuidado && <p className="pet-cuidado-dica">{cuidado.dica}</p>}
             <div className="pet-ativo-acoes">
               <button
                 type="button"
                 onClick={() => onAbrirPet(companheiroAtivo)}
               >
-                Abrir ficha completa
+                Cuidados e ficha
               </button>
 
               <button
@@ -382,20 +382,19 @@ export default function Pets({
 
       <section className="pets-controles">
         <div>
-          <p>Catálogo oficial</p>
-          <h2>Pets de Castelobruxo</h2>
+          <h2>{aba === 'meus' ? 'Meus companheiros' : 'Adoção'}</h2>
         </div>
 
         <div className="pets-filtros">
           {[
-            ['todos', 'Todos'],
-            ['meus', 'Meus pets'],
-            ['disponiveis', 'Disponíveis'],
+            ['meus', 'Meus companheiros'],
+            ['disponiveis', 'Adoção'],
           ].map(([id, rotulo]) => (
             <button
               key={id}
               type="button"
-              className={filtro === id ? 'pets-filtro-ativo' : ''}
+              className={aba === id ? 'pets-filtro-ativo' : ''}
+              aria-pressed={aba === id}
               onClick={() => setFiltro(id)}
             >
               {rotulo}
@@ -408,12 +407,11 @@ export default function Pets({
         <p className="pets-vazio">Carregando companheiros...</p>
       ) : petsExibidos.length === 0 ? (
         <p className="pets-vazio">
-          Nenhum pet encontrado neste filtro.
+          {aba === 'meus' ? 'Você ainda não adotou um companheiro.' : 'Nenhum companheiro disponível para adoção.'}
         </p>
       ) : (
         <section className="pets-grade">
-          {petsExibidos.map((pet) => {
-            const registro = registroDoPet(pet.id)
+          {petsExibidos.map(({ pet, registro }) => {
 
             return (
               <article
@@ -483,7 +481,7 @@ export default function Pets({
                           onClick={() => equiparPet(registro)}
                           disabled={Boolean(processandoId)}
                         >
-                          Equipar
+                          Escolher como ativo
                         </button>
                       )}
                     </>
