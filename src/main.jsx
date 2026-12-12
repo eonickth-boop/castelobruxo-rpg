@@ -26,7 +26,7 @@ if(path.startsWith('/jornal')){const{default:Pagina}=await import('./pages/Jorna
 if(path.startsWith('/admin-profissoes')){const{default:Pagina}=await import('./pages/PainelProfissoesAdmin.jsx');await renderizarPagina(Pagina,SidebarGlobal);return}
 if(path.startsWith('/profissoes')){const{default:Pagina}=await import('./pages/Profissoes.jsx');await renderizarPagina(Pagina,SidebarGlobal);return}
 if(path.startsWith('/dormitorio')){window.location.replace('/');return}
-const{default:App}=await import('./App.jsx');root.render(<StrictMode><SidebarGlobal/><App/></StrictMode>)}catch(error){mostrarErro(error)}}
+const{default:App}=await import('./App.jsx');root.render(<StrictMode><App SidebarGlobal={SidebarGlobal}/></StrictMode>)}catch(error){mostrarErro(error)}}
 iniciarProtecaoMercado()
 iniciar()
 // publicação pública: não usar URLs técnicas de deployment

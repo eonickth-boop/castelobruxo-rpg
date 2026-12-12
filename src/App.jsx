@@ -41,7 +41,7 @@ import './styles/perfil-pets-etapa-14.css'
 import CriacaoPersonagem from './pages/CriacaoPersonagem'
 import CerimoniaTribos from './pages/CerimoniaTribos'
 
-function App() {
+function App({ SidebarGlobal }) {
   const [usuario, setUsuario] = useState('')
   const [senha, setSenha] = useState('')
   const [mensagem, setMensagem] = useState('')
@@ -539,6 +539,16 @@ function App() {
     setCarregando(false)
   }
 
+  return (
+    <>
+      {sessao && perfil?.id === sessao.user.id && perfil.personagem_criado === true && (
+        <SidebarGlobal perfilAtivo={perfil} />
+      )}
+      {renderizarPagina()}
+    </>
+  )
+
+  function renderizarPagina() {
   if (sessao && perfil?.id !== sessao.user.id) {
     return <section style={{ padding: '40px' }}>
       {erroPerfil === sessao.user.id ? <>
@@ -1883,6 +1893,7 @@ const cardsSistema = [
       </section>
     </main>
   )
+  }
 }
 
 export default App
