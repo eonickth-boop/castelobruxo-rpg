@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import MuralComunidade from './MuralComunidadeStandalone'
 import ComunidadeSocial from './ComunidadeSocialStandalone'
 import ChatPrivado from './ChatPrivadoStandalone'
@@ -7,77 +7,52 @@ import Notificacoes from './NotificacoesPresencaStandalone'
 import '../styles/central-social-app.css'
 
 const secoes = [
-  { id: 'mural', rotulo: 'Início', icone: '⌂', url: '/mural?embutido=1' },
-  { id: 'comunidade', rotulo: 'Pessoas', icone: '◎', url: '/comunidade?embutido=1' },
-  { id: 'chat', rotulo: 'Mensagens', icone: '◌', url: '/chat?embutido=1' },
-  { id: 'servidores', rotulo: 'Grupos', icone: '▦', url: '/servidores?embutido=1' },
-  { id: 'notificacoes', rotulo: 'Alertas', icone: '◇', url: '/notificacoes?embutido=1' },
-  { id: 'perfil', rotulo: 'Perfil', icone: '◉', url: '/?pagina=perfil-publico&embutido=1' },
+  { id: 'mural', rotulo: 'Mural', icone: '\u2302', Pagina: MuralComunidade },
+  { id: 'comunidade', rotulo: 'Pessoas', icone: '\u25ce', Pagina: ComunidadeSocial },
+  { id: 'chat', rotulo: 'Mensagens', icone: '\u25cc', Pagina: ChatPrivado },
+  { id: 'servidores', rotulo: 'Grupos', icone: '\u25a6', Pagina: Servidores },
+  { id: 'notificacoes', rotulo: 'Alertas', icone: '\u25c7', Pagina: Notificacoes },
 ]
 
 export default function CentralSocialStandalone() {
-  const [ativa, setAtiva] = useState('mural')
-  const secao = useMemo(() => secoes.find((item) => item.id === ativa) ?? secoes[0], [ativa])
-  const Pagina = { mural: MuralComunidade, comunidade: ComunidadeSocial, chat: ChatPrivado, servidores: Servidores, notificacoes: Notificacoes }[ativa]
-  function abrirSecao(item) {
-    if (item.id === 'perfil') { window.location.assign('/?pagina=perfil-publico'); return }
-    setAtiva(item.id)
-  }
+  const [ativa, setAtiva] = useState(secoes[0])
+  const { Pagina } = ativa
 
   return (
-    <main className="cb-social-app">
-      <aside className="cb-social-app-lateral">
-        <button className="cb-social-marca" type="button" onClick={() => window.location.assign('/')}>
-          <span>✦</span>
-          <div><strong>Castelobruxo</strong><small>Central Social</small></div>
-        </button>
+    <div className="cb-social-app">
+      <header className="cb-social-app-topo">
+        <div className="cb-social-marca">
+          <img src="/assets/logo/castelobruxo-logo.png" alt="" />
+          <h1>Central Social</h1>
+        </div>
+        <a className="cb-social-voltar" href="/">
+          <span aria-hidden="true">{'\u2190'}</span> Portal
+        </a>
+      </header>
 
-        <nav aria-label="Navegação social">
+      <div className="cb-social-app-corpo">
+        <nav className="cb-social-app-nav" aria-label="Central Social">
           {secoes.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={ativa === item.id ? 'ativo' : ''}
-              onClick={() => abrirSecao(item)}
+              aria-current={ativa.id === item.id ? 'true' : undefined}
+              onClick={() => setAtiva(item)}
             >
-              <span>{item.icone}</span>
+              <span aria-hidden="true">{item.icone}</span>
               <strong>{item.rotulo}</strong>
             </button>
           ))}
+          <a href="/?pagina=perfil-publico">
+            <span aria-hidden="true">{'\u25c9'}</span>
+            <strong>Perfil</strong>
+          </a>
         </nav>
 
-        <button className="cb-social-voltar" type="button" onClick={() => window.location.assign('/')}>
-          ← Voltar ao portal
-        </button>
-      </aside>
-
-      <section className="cb-social-app-conteudo">
-        <header className="cb-social-app-topo">
-          <div>
-            <small>Central Social</small>
-            <h1>{secao.rotulo}</h1>
-          </div>
-          <div className="cb-social-topo-acoes"><button type="button" onClick={() => window.location.assign('/')}>Portal</button><button type="button" onClick={() => setAtiva('notificacoes')} aria-label="Abrir notificações">◇</button></div>
-        </header>
-
-        <div className="cb-social-frame-wrap cb-social-conteudo-direto">
-          {Pagina && <Pagina key={ativa}/>}
+        <div className="cb-social-conteudo-direto">
+          <Pagina key={ativa.id} />
         </div>
-      </section>
-
-      <nav className="cb-social-app-inferior" aria-label="Navegação social móvel">
-        {secoes.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={ativa === item.id ? 'ativo' : ''}
-            onClick={() => abrirSecao(item)}
-          >
-            <span>{item.icone}</span>
-            <small>{item.rotulo}</small>
-          </button>
-        ))}
-      </nav>
-    </main>
+      </div>
+    </div>
   )
 }
