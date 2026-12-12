@@ -516,3 +516,137 @@
     max-height: calc(100vh - 20px);
   }
 }
+
+.diario-personagem {
+  --diario-verde: #102920;
+  --diario-ouro: #e8c98c;
+  --diario-creme: #fff5dd;
+  --diario-borda: #a78a5470;
+  width: min(1240px, calc(100% - 24px));
+}
+
+.diario-hero {
+  padding: clamp(20px, 5vw, 54px);
+  text-align: left;
+  background: linear-gradient(90deg, #071b15f5, #071b159e),
+    url('/assets/checkpoint-15/fotografias/primeiro-dia-em-castelobruxo.png') center 44% / cover,
+    var(--diario-verde);
+  border-color: var(--diario-borda);
+}
+
+.diario-hero h1 {
+  font: 700 clamp(28px, 5vw, 58px)/1.1 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.diario-hero > p,
+.diario-resumo small,
+.diario-indice :is(small, .diario-pesquisa span) {
+  color: var(--diario-ouro);
+}
+
+.diario-resumo article {
+  min-width: 0;
+  background: #102920e6;
+  border-color: var(--diario-borda);
+}
+
+.diario-personagem .diario-nova {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--diario-ouro);
+  border-radius: 10px;
+  background: var(--diario-ouro);
+  color: var(--diario-verde);
+  font-weight: 700;
+}
+
+.diario-livro {
+  min-height: 460px;
+  background: #f2e7cc;
+}
+
+.diario-indice,
+.diario-modal {
+  background: var(--diario-verde);
+  border-color: var(--diario-borda);
+}
+
+.diario-indice :is(h2, .diario-lista-item, .diario-filtros label) {
+  color: var(--diario-creme);
+}
+
+.diario-personagem .diario-lista-item {
+  background: #19382c;
+  border-color: var(--diario-borda);
+}
+
+.diario-personagem .diario-lista-item-ativo,
+.diario-personagem .diario-lista-item:hover {
+  background: #304a36;
+  border-color: var(--diario-ouro);
+}
+
+.diario-indice :is(input[type="search"], select) {
+  min-height: 44px;
+  background: #081c15;
+  border-color: var(--diario-borda);
+  color: var(--diario-creme);
+  color-scheme: dark;
+}
+
+.diario-indice .diario-vazio {
+  background: #19382c;
+  color: var(--diario-creme);
+}
+
+.diario-pagina h2 {
+  color: #302719;
+  font-family: Georgia, serif;
+  overflow-wrap: anywhere;
+}
+
+.diario-pagina-vazia {
+  min-height: clamp(220px, 37vw, 410px);
+}
+
+.diario-pagina-texto {
+  min-height: 150px;
+}
+
+.diario-personagem :is(button, input, textarea, select):focus-visible {
+  outline: 2px solid #ad833f;
+  outline-offset: 2px;
+}
+
+.diario-modal-fundo {
+  z-index: 10004;
+}
+
+@media (max-width: 900px) {
+  .diario-personagem {
+    padding-top: 68px;
+  }
+}
+
+@media (max-width: 720px) {
+  .diario-resumo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .diario-resumo article {
+    padding: 10px;
+  }
+
+  .diario-resumo article:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .diario-indice,
+  .diario-pagina,
+  .diario-modal > header,
+  .diario-formulario {
+    padding: 16px;
+  }
+}

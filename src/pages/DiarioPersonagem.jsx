@@ -459,9 +459,9 @@ export default function DiarioPersonagem({
           Diário de{' '}
           {perfil.nome_personagem || perfil.usuario}
         </h1>
-        <span>
-          Toda magia deixa uma história.
-        </span>
+        <button type="button" className="diario-nova" onClick={abrirNovaEntrada}>
+          Nova página
+        </button>
 
         <div className="diario-resumo">
           <article>
@@ -490,7 +490,7 @@ export default function DiarioPersonagem({
       </header>
 
       {mensagem && (
-        <p className="diario-mensagem">
+        <p className="diario-mensagem" role="status">
           {mensagem}
         </p>
       )}
@@ -503,12 +503,6 @@ export default function DiarioPersonagem({
               <h2>Minhas páginas</h2>
             </div>
 
-            <button
-              type="button"
-              onClick={abrirNovaEntrada}
-            >
-              ＋ Nova
-            </button>
           </div>
 
           <label className="diario-pesquisa">
@@ -525,6 +519,7 @@ export default function DiarioPersonagem({
 
           <div className="diario-filtros">
             <select
+              aria-label="Filtrar por categoria"
               value={categoriaFiltro}
               onChange={(event) =>
                 setCategoriaFiltro(
@@ -573,6 +568,7 @@ export default function DiarioPersonagem({
                 <button
                   key={entrada.id}
                   type="button"
+                  aria-current={entradaSelecionada?.id === entrada.id ? 'true' : undefined}
                   className={
                     entradaSelecionada?.id ===
                     entrada.id
