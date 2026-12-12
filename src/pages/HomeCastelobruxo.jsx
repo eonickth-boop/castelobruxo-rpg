@@ -5,6 +5,7 @@ import StudentDesk from '../components/studentDesk/StudentDesk'
 import PainelAlunoVivo from '../components/home/PainelAlunoVivo'
 import '../styles/homeCastelobruxo.css'
 import '../styles/homeFinalAdjustments.css'
+import '../styles/painel-escola.css'
 
 export default function HomeCastelobruxo({
   perfil,
@@ -63,40 +64,45 @@ export default function HomeCastelobruxo({
     setMensagem('')
   }
 
-  return (
-    <main className="cb-home">
-      <section className="cb-home-boas-vindas">
-        <div className="cb-home-logo-flutuante">
-          <img
-            src="/assets/logo/castelobruxo-logo.png"
-            alt="Castelobruxo"
-          />
-        </div>
+  const atalhosEscola = [
+    ['Aulas', 'Disciplinas e atividades', '✦', 'aulas'],
+    ['Mapa', 'Locais de Castelobruxo', '⌖', 'mapa-interativo'],
+    ['Biblioteca', 'Leituras e empréstimos', '▤', 'biblioteca'],
+    ['Missões', 'Objetivos e recompensas', '◇', 'missoes'],
+  ]
 
-        <div className="cb-home-papel">
-          <div className="cb-home-avatar">
+  return (
+    <main className="cb-home cb-painel-escola">
+      <section className="cb-painel-capa" aria-labelledby="cb-painel-nome">
+        <div className="cb-painel-marca">
+          <img src="/assets/logo/castelobruxo-logo.png" alt="" />
+          <span>Castelobruxo</span>
+        </div>
+        <div className="cb-painel-identidade">
+          <div className="cb-painel-avatar">
             {perfil.avatar_url ? (
               <FotoGaleria url={perfil.avatar_url} alt={nome} />
             ) : (
-              <span>👤</span>
+              <span aria-hidden="true">{nome.slice(0, 1).toUpperCase()}</span>
             )}
           </div>
 
-          <div className="cb-home-texto">
-            <small>Bem-vindo de volta</small>
-            <h1>{nome}</h1>
+          <div>
+            <p className="cb-painel-rotulo">Bem-vindo de volta</p>
+            <h1 id="cb-painel-nome">{nome}</h1>
             <strong>{cargo} · {tribo}</strong>
-
-            <p>
-              Os caminhos de Castelobruxo estão abertos.
-              Escolha seu próximo passo.
-            </p>
           </div>
-
-          <span className="cb-home-prego cb-home-prego-1" />
-          <span className="cb-home-prego cb-home-prego-2" />
         </div>
       </section>
+
+      <nav className="cb-painel-atalhos" aria-label="Atalhos da escola">
+        {atalhosEscola.map(([titulo, descricao, simbolo, destino]) => (
+          <button key={destino} type="button" onClick={() => navegar(destino)}>
+            <span aria-hidden="true">{simbolo}</span>
+            <div><strong>{titulo}</strong><small>{descricao}</small></div>
+          </button>
+        ))}
+      </nav>
 
       <PainelAlunoVivo
         perfil={perfil}
@@ -107,14 +113,7 @@ export default function HomeCastelobruxo({
       <section className="cb-home-mesa-area">
         <header className="cb-home-secao-cabecalho">
           <div>
-            <small>Navegação</small>
-            <h2>Menu principal</h2>
-          </div>
-
-          <div className="cb-home-resumo">
-            <span>🌿 {tribo}</span>
-            <span>⭐ Nível {perfil.nivel || 1}</span>
-            <span>💰 {saldoAtual ?? 0} Ipês</span>
+            <h2>Mesa do estudante</h2>
           </div>
         </header>
 
@@ -139,32 +138,8 @@ export default function HomeCastelobruxo({
         </div>
       </section>
 
-      <section className="cb-home-noticias">
-        <header>
-          <small>Mural da escola</small>
-          <h2>Notícias de Castelobruxo</h2>
-        </header>
-
-        <div className="cb-home-noticias-grade">
-          <article>
-            <span>⌛</span>
-            <h3>Período de testes</h3>
-            <p>O sistema de Castelobruxo está em evolução.</p>
-          </article>
-
-          <article>
-            <span>📖</span>
-            <h3>Biblioteca Central</h3>
-            <p>O novo acervo será aberto em breve.</p>
-          </article>
-
-          <article>
-            <span>✦</span>
-            <h3>Boas-vindas</h3>
-            <p>Explore os sistemas e prepare-se para as aulas.</p>
-          </article>
-        </div>
-
+      <footer className="cb-painel-rodape">
+        <button type="button" onClick={() => navegar('quadro-avisos')}>Quadro de avisos</button>
         {mensagem && (
           <p className="cb-home-mensagem">{mensagem}</p>
         )}
@@ -176,7 +151,7 @@ export default function HomeCastelobruxo({
         >
           Sair
         </button>
-      </section>
+      </footer>
     </main>
   )
 }

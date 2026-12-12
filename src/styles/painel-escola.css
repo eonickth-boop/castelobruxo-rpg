@@ -1,0 +1,190 @@
+.cb-home.cb-painel-escola {
+  --painel-verde: #102920;
+  --painel-ouro: #e8c98c;
+  --painel-borda: #a78a545e;
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: clamp(12px, 3vw, 36px);
+  box-sizing: border-box;
+}
+
+.cb-painel-capa {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 56px;
+  min-height: clamp(250px, 36vw, 400px);
+  padding: clamp(20px, 4vw, 52px);
+  box-sizing: border-box;
+  border: 1px solid var(--painel-borda);
+  border-radius: 22px;
+  color: #fff5dd;
+  background: linear-gradient(90deg, #071b15ee, #071b1544),
+    linear-gradient(0deg, #071b15dd, transparent 75%),
+    url('/assets/checkpoint-15/fotografias/primeiro-dia-em-castelobruxo.png') center 44% / cover no-repeat,
+    var(--painel-verde);
+  box-shadow: 0 18px 46px #06100d45;
+}
+
+.cb-painel-marca,
+.cb-painel-identidade {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+  min-width: 0;
+}
+
+.cb-painel-marca {
+  color: var(--painel-ouro);
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.cb-painel-marca img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.cb-painel-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(52px, 9vw, 94px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--painel-ouro);
+  border-radius: 50%;
+  background: var(--painel-verde);
+  color: var(--painel-ouro);
+  font: 700 clamp(22px, 4vw, 40px) Georgia, serif;
+}
+
+.cb-painel-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cb-painel-identidade > div:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cb-painel-rotulo {
+  margin: 0 0 4px;
+  color: var(--painel-ouro);
+}
+
+.cb-painel-identidade h1 {
+  margin: 0 0 6px;
+  color: #fff5dd;
+  font: 700 clamp(28px, 6vw, 64px)/1.04 Georgia, serif;
+}
+
+.cb-painel-identidade strong {
+  color: #f4dfb6;
+}
+
+.cb-painel-atalhos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 18px 24px;
+}
+
+.cb-painel-escola .cb-painel-atalhos button,
+.cb-painel-escola .cb-painel-rodape button {
+  margin: 0;
+  min-height: 48px;
+  border: 1px solid var(--painel-borda);
+  border-radius: 12px;
+  background: var(--painel-verde);
+  color: #fff5dd;
+}
+
+.cb-painel-escola .cb-painel-atalhos button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  text-align: left;
+}
+
+.cb-painel-atalhos button > span {
+  flex: none;
+  color: var(--painel-ouro);
+  font-size: 24px;
+}
+
+.cb-painel-atalhos strong,
+.cb-painel-atalhos small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.cb-painel-atalhos small {
+  margin-top: 4px;
+  color: #d5ddcd;
+  font-size: .82rem;
+  line-height: 1.35;
+}
+
+.cb-painel-escola .cb-painel-atalhos button:hover,
+.cb-painel-escola .cb-painel-rodape button:hover {
+  border-color: var(--painel-ouro);
+  background: #1d3d30;
+}
+
+.cb-painel-escola :is(.cb-painel-atalhos, .cb-painel-rodape) button:focus-visible {
+  outline: 2px solid var(--painel-ouro);
+  outline-offset: 3px;
+}
+
+.cb-painel-escola .cb-home-mesa-area {
+  padding: clamp(12px, 2.5vw, 24px);
+  border: 1px solid var(--painel-borda);
+  border-radius: 18px;
+  background: var(--painel-verde);
+}
+
+.cb-painel-escola .cb-home-secao-cabecalho h2 {
+  color: #fff5dd;
+}
+
+.cb-painel-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.cb-painel-escola .cb-painel-rodape button {
+  width: auto;
+  padding: 8px 16px;
+}
+
+.cb-painel-rodape .cb-home-mensagem {
+  order: 1;
+  flex-basis: 100%;
+}
+
+@media (max-width: 800px) {
+  .cb-painel-atalhos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .cb-painel-capa {
+    background-position: center, center, 62% center;
+  }
+
+  .cb-painel-escola .cb-painel-atalhos button {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+}
