@@ -143,17 +143,6 @@
   outline-offset: 3px;
 }
 
-.cb-painel-escola .cb-home-mesa-area {
-  padding: clamp(12px, 2.5vw, 24px);
-  border: 1px solid var(--painel-borda);
-  border-radius: 18px;
-  background: var(--painel-verde);
-}
-
-.cb-painel-escola .cb-home-secao-cabecalho h2 {
-  color: #fff5dd;
-}
-
 .cb-painel-rodape {
   display: flex;
   flex-wrap: wrap;

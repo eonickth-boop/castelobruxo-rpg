@@ -1410,13 +1410,9 @@ function App() {
       <>
         <HomeCastelobruxo
           perfil={perfil}
-          carregando={carregando}
           mensagem={mensagem}
           saldo={saldo}
           sair={sair}
-          carregarCarteira={carregarCarteira}
-          carregarMercado={carregarMercado}
-          carregarInventario={carregarInventario}
           setPagina={setPagina}
           setMensagem={setMensagem}
         />

@@ -1,7 +1,6 @@
 import FotoGaleria from '../components/perfil/FotoGaleria'
 import { useEffect, useState } from 'react'
 import { supabase } from '../services/supabase'
-import StudentDesk from '../components/studentDesk/StudentDesk'
 import PainelAlunoVivo from '../components/home/PainelAlunoVivo'
 import '../styles/homeCastelobruxo.css'
 import '../styles/homeFinalAdjustments.css'
@@ -9,13 +8,9 @@ import '../styles/painel-escola.css'
 
 export default function HomeCastelobruxo({
   perfil,
-  carregando,
   mensagem,
   saldo,
   sair,
-  carregarCarteira,
-  carregarMercado,
-  carregarInventario,
   setPagina,
   setMensagem,
 }) {
@@ -109,34 +104,6 @@ export default function HomeCastelobruxo({
         saldo={saldoAtual}
         navegar={navegar}
       />
-
-      <section className="cb-home-mesa-area">
-        <header className="cb-home-secao-cabecalho">
-          <div>
-            <h2>Mesa do estudante</h2>
-          </div>
-        </header>
-
-        <div className="cb-home-mesa-moldura">
-          <StudentDesk
-            carregando={carregando}
-            onBanco={carregarCarteira}
-            onMercado={carregarMercado}
-            onInventario={carregarInventario}
-            onBiblioteca={() => navegar('biblioteca')}
-            onDiario={() => navegar('diario-personagem')}
-            onAvisos={() => navegar('quadro-avisos')}
-            onPerfil={() => navegar('perfil-publico')}
-            onAcademico={() => navegar('aulas')}
-            onPets={() => navegar('pets')}
-            onMapa={() => navegar('mapa-interativo')}
-            onMissoes={() => navegar('missoes')}
-            onEventos={() => navegar('eventos')}
-            onCorreio={() => navegar('correio-magico')}
-            usuarioId={perfil.id}
-          />
-        </div>
-      </section>
 
       <footer className="cb-painel-rodape">
         <button type="button" onClick={() => navegar('quadro-avisos')}>Quadro de avisos</button>

@@ -411,3 +411,154 @@
     flex-direction: column;
   }
 }
+.perfil-personagem-pagina {
+  --perfil-fundo: #102920;
+  --perfil-ouro: #e8c98c;
+  --perfil-texto: #fff5dd;
+  --perfil-borda: #a78a545e;
+  width: min(100%, 1240px);
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: 24px clamp(12px, 3vw, 36px) 60px;
+  color: var(--perfil-texto);
+  overflow-wrap: anywhere;
+}
+
+.perfil-caderno {
+  color: var(--perfil-texto);
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.perfil-caderno::after {
+  content: none;
+}
+
+.perfil-caderno .perfil-identidade {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  padding: clamp(20px, 5vw, 58px);
+  border: 1px solid var(--perfil-borda);
+  border-radius: 22px;
+  background: linear-gradient(90deg, #071b15f5, #071b15b8),
+    url('/assets/checkpoint-15/fotografias/primeiro-dia-em-castelobruxo.png') center / cover,
+    var(--perfil-fundo);
+}
+
+.perfil-caderno .perfil-foto {
+  width: clamp(76px, 16vw, 148px);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid var(--perfil-ouro);
+  border-radius: 50%;
+  transform: none;
+  background: var(--perfil-fundo);
+  color: var(--perfil-ouro);
+  font: 700 clamp(26px, 5vw, 52px) Georgia, serif;
+}
+
+.perfil-dados-principais h1 {
+  margin: 0 0 8px;
+  color: var(--perfil-texto);
+  font: 700 clamp(30px, 6vw, 62px)/1.08 Georgia, serif;
+}
+
+.perfil-caderno :is(small, .perfil-assinatura, .perfil-rotulo, .perfil-bloco header p,
+  .perfil-dados-principais > strong, .perfil-atributos strong, .perfil-observacao) {
+  color: var(--perfil-ouro);
+}
+
+.perfil-caderno :is(.perfil-selos span, blockquote, .perfil-atributos div, .perfil-equipamentos div) {
+  color: var(--perfil-texto);
+  border-color: var(--perfil-borda);
+  background: #19382c;
+}
+
+.perfil-caderno blockquote {
+  white-space: pre-wrap;
+}
+
+.perfil-caderno :is(.perfil-progresso, .perfil-bloco, .perfil-resumo-grid article) {
+  min-width: 0;
+  background: var(--perfil-fundo);
+  border-color: var(--perfil-borda);
+}
+
+.perfil-caderno :is(h3, .perfil-atributos span, .perfil-seguranca label span) {
+  color: var(--perfil-texto);
+}
+
+.perfil-caderno .perfil-barra {
+  background: #29453a;
+}
+
+.perfil-acoes-identidade {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.perfil-personagem-pagina button {
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--perfil-borda);
+  border-radius: 10px;
+  background: #19382c;
+  color: var(--perfil-texto);
+}
+
+.perfil-personagem-pagina .perfil-acoes-identidade button:first-child {
+  background: var(--perfil-ouro);
+  color: var(--perfil-fundo);
+}
+
+.perfil-personagem-pagina button:hover {
+  border-color: var(--perfil-ouro);
+  box-shadow: inset 0 0 0 1px var(--perfil-ouro);
+}
+
+.perfil-personagem-pagina :is(button, input):focus-visible {
+  outline: 2px solid var(--perfil-ouro);
+  outline-offset: 3px;
+}
+
+.perfil-caderno .perfil-seguranca input {
+  background: #081d16;
+  color: var(--perfil-texto);
+  border-color: var(--perfil-borda);
+}
+
+.perfil-caderno .perfil-seguranca header {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 800px) {
+  .perfil-personagem-pagina {
+    padding-top: 64px;
+  }
+
+  .perfil-caderno :is(.perfil-resumo-grid, .perfil-atalhos) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .perfil-caderno .perfil-identidade {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .perfil-caderno .perfil-foto-area {
+    justify-items: start;
+  }
+
+  .perfil-caderno .perfil-seguranca-acoes {
+    flex-wrap: wrap;
+  }
+}

@@ -76,31 +76,11 @@ export default function PerfilPersonagem({
           ← Voltar
         </button>
 
-        <button
-          type="button"
-          onClick={onAbrirPerfilPublico}
-        >
-          🌐 Ver perfil público
-        </button>
       </div>
 
       <section className="perfil-caderno">
-        <div className="perfil-furos" aria-hidden="true">
-          {Array.from({ length: 11 }).map((_, indice) => (
-            <span key={indice} />
-          ))}
-        </div>
-
-        <header className="perfil-cabecalho">
-          <p>Arquivo estudantil de Castelobruxo</p>
-          <h1>Diário do Personagem</h1>
-          <span>Registro pessoal e acadêmico</span>
-        </header>
-
         <section className="perfil-identidade">
           <div className="perfil-foto-area">
-            <span className="perfil-clipe" aria-hidden="true" />
-
             <div className="perfil-foto">
               {perfil?.avatar_url ? (
                 <FotoGaleria
@@ -108,7 +88,7 @@ export default function PerfilPersonagem({
                   alt={nomeExibido}
                 />
               ) : (
-                <span>👤</span>
+                <span aria-hidden="true">{nomeExibido.slice(0, 1).toUpperCase()}</span>
               )}
             </div>
 
@@ -119,10 +99,10 @@ export default function PerfilPersonagem({
 
           <div className="perfil-dados-principais">
             <p className="perfil-rotulo">
-              Estudante registrado
+              Meu perfil
             </p>
 
-            <h2>{nomeExibido}</h2>
+            <h1>{nomeExibido}</h1>
             <strong>{titulo}</strong>
 
             <div className="perfil-selos">
@@ -133,6 +113,10 @@ export default function PerfilPersonagem({
             </div>
 
             <blockquote>{biografia}</blockquote>
+            <div className="perfil-acoes-identidade">
+              <button type="button" onClick={onAbrirUploadsPerfil}>Gerenciar imagens</button>
+              <button type="button" onClick={onAbrirPerfilPublico}>Ver perfil público</button>
+            </div>
           </div>
         </section>
 
@@ -268,9 +252,6 @@ export default function PerfilPersonagem({
             🗺 Mapa Interativo
           </button>
 
-          <button type="button" onClick={onAbrirUploadsPerfil}>
-            🖼️ Imagens do Perfil
-          </button>
           <button type="button" onClick={onAbrirCorreio}>
             ✉ Correio Mágico
           </button>
