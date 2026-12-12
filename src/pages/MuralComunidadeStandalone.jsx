@@ -5,7 +5,6 @@ import '../styles/mural-comunidade.css'
 
 function nome(p) { return p?.nome_personagem || p?.usuario || 'Personagem' }
 function dataHora(v) { return new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) }
-function extensao(arquivo) { return arquivo.name.split('.').pop()?.toLowerCase() || 'jpg' }
 
 export default function MuralComunidadeStandalone() {
   const [sessao, setSessao] = useState(null)
@@ -14,9 +13,8 @@ export default function MuralComunidadeStandalone() {
   const [filtro, setFiltro] = useState('comunidade')
   const [conteudo, setConteudo] = useState('')
   const [imagemUrl, setImagemUrl] = useState('')
-  const [imagemArquivo, setImagemArquivo] = useState(null)
-  const [imagemPreview, setImagemPreview] = useState('')
-  const [visibilidade, setVisibilidade] = useState('publica')
+  const [fotosAprovadas, setFotosAprovadas] = useState([])
+  const [visibilidade, setVisibilidade] = useState('amigos')
   const [comentarios, setComentarios] = useState({})
   const [editando, setEditando] = useState(null)
   const [aviso, setAviso] = useState('')
@@ -42,6 +40,7 @@ export default function MuralComunidadeStandalone() {
     if (!data.session?.user) { setCarregando(false); return }
     const { data: p } = await supabase.from('perfis').select('id,usuario,nome_personagem,avatar_url,tribo,ano,nivel').eq('id', data.session.user.id).single()
     setPerfil(p); setCarregando(false)
+    if (p) await carregarFotos(p.id)
   }
 
   async function carregarFeed() {
@@ -50,35 +49,22 @@ export default function MuralComunidadeStandalone() {
     setFeed(Array.isArray(data) ? data : [])
   }
 
-  function escolherImagem(arquivo) {
-    if (!arquivo) return
-    if (!['image/jpeg','image/png','image/webp','image/gif'].includes(arquivo.type)) { setAviso('Use JPG, PNG, WEBP ou GIF.'); return }
-    if (arquivo.size > 8 * 1024 * 1024) { setAviso('A foto pode ter no máximo 8 MB.'); return }
-    if (imagemPreview?.startsWith('blob:')) URL.revokeObjectURL(imagemPreview)
-    setImagemArquivo(arquivo); setImagemPreview(URL.createObjectURL(arquivo)); setImagemUrl(''); setAviso('')
-  }
+  function limparImagem() { setImagemUrl('') }
 
-  function limparImagem() {
-    if (imagemPreview?.startsWith('blob:')) URL.revokeObjectURL(imagemPreview)
-    setImagemArquivo(null); setImagemPreview(''); setImagemUrl('')
-  }
-
-  async function enviarFoto() {
-    if (!imagemArquivo) return imagemUrl.trim() || null
-    const caminho = `${perfil.id}/${Date.now()}-${crypto.randomUUID()}.${extensao(imagemArquivo)}`
-    const { error } = await supabase.storage.from('social-fotos').upload(caminho, imagemArquivo, { cacheControl: '3600', upsert: false })
-    if (error) throw error
-    return supabase.storage.from('social-fotos').getPublicUrl(caminho).data.publicUrl
+  async function carregarFotos(usuarioId = perfil?.id) {
+    if (!usuarioId) return
+    const { data, error } = await supabase.from('midias_perfil').select('id,url_arquivo,criado_em').eq('usuario_id',usuarioId).eq('tipo','galeria').eq('status','aprovado').order('criado_em',{ascending:false}).limit(30)
+    if (error) { setAviso('Não foi possível carregar suas fotos aprovadas.'); return }
+    setFotosAprovadas(data || [])
   }
 
   async function publicar(e) {
     e.preventDefault()
     const texto = conteudo.trim()
-    if (!texto && !imagemArquivo && !imagemUrl.trim()) { setAviso('Escreva algo ou escolha uma foto.'); return }
+    if (!texto && !imagemUrl) { setAviso('Escreva algo ou escolha uma foto aprovada.'); return }
     setPublicando(true); setAviso('')
     try {
-      const foto = await enviarFoto()
-      const payload = { autor_id: perfil.id, conteudo: texto || 'Foto compartilhada', imagem_url: foto, visibilidade }
+      const payload = { autor_id: perfil.id, conteudo: texto || 'Foto compartilhada', imagem_url: imagemUrl || null, visibilidade }
       let erro
       if (editando) {
         const { error } = await supabase.from('social_publicacoes').update({ conteudo: payload.conteudo, imagem_url: payload.imagem_url, visibilidade, editada: true, atualizado_em: new Date().toISOString() }).eq('id', editando.id).eq('autor_id', perfil.id)
@@ -88,7 +74,7 @@ export default function MuralComunidadeStandalone() {
         erro = error
       }
       if (erro) throw erro
-      setConteudo(''); limparImagem(); setVisibilidade('publica'); setEditando(null); setAviso(editando ? 'Publicação atualizada.' : 'Publicação criada.')
+      setConteudo(''); limparImagem(); setVisibilidade('amigos'); setEditando(null); setAviso(editando ? 'Publicação atualizada.' : 'Publicação criada.')
       await carregarFeed()
     } catch (erro) { setAviso(erro.message || 'Não foi possível publicar a foto.') }
     finally { setPublicando(false) }
@@ -120,15 +106,15 @@ export default function MuralComunidadeStandalone() {
     <nav className="mural-filtros"><button className={filtro === 'comunidade' ? 'ativo' : ''} onClick={() => setFiltro('comunidade')}>Comunidade</button><button className={filtro === 'amigos' ? 'ativo' : ''} onClick={() => setFiltro('amigos')}>Amigos</button><button className={filtro === 'tribo' ? 'ativo' : ''} onClick={() => setFiltro('tribo')}>Minha tribo</button></nav>
     {aviso && <p className="mural-aviso">{aviso}</p>}
     <section className="mural-layout">
-      <aside className="mural-lateral"><article><div className="mural-avatar">{perfil?.avatar_url ? <FotoGaleria url={perfil.avatar_url} alt="" /> : <span>{nome(perfil)[0]}</span>}</div><h3>{nome(perfil)}</h3><p>@{perfil?.usuario}</p><small>{perfil?.tribo || 'Sem tribo'} · {perfil?.ano || 1}º ano</small></article><article><h3>Fotos</h3><p>Envie imagens diretamente do computador ou celular.</p><small>JPG, PNG, WEBP ou GIF · até 8 MB.</small></article></aside>
+      <aside className="mural-lateral"><article><div className="mural-avatar">{perfil?.avatar_url ? <FotoGaleria url={perfil.avatar_url} alt="" /> : <span>{nome(perfil)[0]}</span>}</div><h3>{nome(perfil)}</h3><p>@{perfil?.usuario}</p><small>{perfil?.tribo || 'Sem tribo'} · {perfil?.ano || 1}º ano</small></article><article><h3>Fotos</h3><p>Compartilhe fotos aprovadas do seu álbum.</p><small>JPG, PNG, WEBP ou GIF · até 8 MB.</small></article></aside>
       <section className="mural-coluna">
         <form className="mural-publicar" onSubmit={publicar}>
           <header><strong>{editando ? 'Editar publicação' : 'Nova publicação'}</strong>{editando && <button type="button" onClick={() => { setEditando(null); setConteudo(''); limparImagem() }}>Cancelar</button>}</header>
           <textarea rows={5} maxLength={3000} value={conteudo} onChange={(e) => setConteudo(e.target.value)} placeholder="O que deseja compartilhar?" />
-          <div className="mural-upload-foto"><label>📷 Escolher foto<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(e) => escolherImagem(e.target.files?.[0])} /></label>{(imagemPreview || imagemUrl) && <div><img src={imagemPreview || imagemUrl} alt="Prévia" /><button type="button" onClick={limparImagem}>Remover foto</button></div>}</div>
+          <div className="mural-upload-foto"><label htmlFor="mural-foto-aprovada">Foto aprovada do álbum</label><select id="mural-foto-aprovada" value={imagemUrl} onChange={e=>setImagemUrl(e.target.value)}><option value="">Sem foto</option>{fotosAprovadas.map((foto,i)=><option key={foto.id} value={foto.url_arquivo}>Foto {i+1} · {dataHora(foto.criado_em)}</option>)}</select><button type="button" onClick={()=>carregarFotos()}>Atualizar álbum</button><a href="/?pagina=uploads-perfil">Enviar foto para aprovação</a>{imagemUrl && <div><FotoGaleria url={imagemUrl} alt="Prévia da foto aprovada"/><button type="button" onClick={limparImagem}>Remover foto</button></div>}</div>
           <footer><select value={visibilidade} onChange={(e) => setVisibilidade(e.target.value)}><option value="publica">Toda a comunidade</option><option value="amigos">Somente amigos</option><option value="tribo">Somente minha tribo</option></select><button disabled={publicando}>{publicando ? 'Publicando...' : editando ? 'Salvar alterações' : 'Publicar'}</button></footer>
         </form>
-        <div className="mural-feed">{feed.length === 0 && <p className="mural-vazio">Ainda não há publicações neste filtro.</p>}{feed.map((post) => <article className="mural-post" key={post.id}><header><div className="mural-avatar pequeno">{post.autor?.avatar_url ? <FotoGaleria url={post.autor.avatar_url} alt="" /> : <span>{nome(post.autor)[0]}</span>}</div><div><strong>{nome(post.autor)}</strong><p>@{post.autor?.usuario} · {post.autor?.tribo || 'Sem tribo'}</p><small>{dataHora(post.criado_em)}{post.editada ? ' · editada' : ''} · {post.visibilidade}</small></div><div className="mural-post-menu">{post.autor_id === perfil.id ? <><button onClick={() => { setEditando(post); setConteudo(post.conteudo); setImagemUrl(post.imagem_url || ''); setImagemPreview(''); setImagemArquivo(null); setVisibilidade(post.visibilidade); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Editar</button><button onClick={() => removerPublicacao(post)}>Excluir</button></> : <button onClick={() => denunciar('publicacao', post.id)}>Denunciar</button>}</div></header><p className="mural-texto">{post.conteudo}</p>{post.imagem_url && <img className="mural-imagem" src={post.imagem_url} alt="Foto compartilhada" />}<div className="mural-interacoes"><button className={post.curtida_por_mim ? 'ativo' : ''} onClick={() => alternarCurtida(post)}>✦ {post.curtidas || 0}</button><span>{post.comentarios?.length || 0} comentários</span></div><div className="mural-comentarios">{(post.comentarios || []).map((c) => <article key={c.id}><div><strong>{nome(c.autor)}</strong><small>{dataHora(c.criado_em)}</small></div><p>{c.conteudo}</p><footer>{c.autor_id === perfil.id ? <button onClick={() => removerComentario(c)}>Excluir</button> : <button onClick={() => denunciar('comentario', c.id)}>Denunciar</button>}</footer></article>)}</div><form className="mural-comentar" onSubmit={(e) => comentar(e, post)}><input maxLength={1200} value={comentarios[post.id] || ''} onChange={(e) => setComentarios((a) => ({ ...a, [post.id]: e.target.value }))} placeholder="Escreva um comentário..." /><button>Comentar</button></form></article>)}</div>
+        <div className="mural-feed">{feed.length === 0 && <p className="mural-vazio">Ainda não há publicações neste filtro.</p>}{feed.map((post) => <article className="mural-post" key={post.id}><header><div className="mural-avatar pequeno">{post.autor?.avatar_url ? <FotoGaleria url={post.autor.avatar_url} alt="" /> : <span>{nome(post.autor)[0]}</span>}</div><div><strong>{nome(post.autor)}</strong><p>@{post.autor?.usuario} · {post.autor?.tribo || 'Sem tribo'}</p><small>{dataHora(post.criado_em)}{post.editada ? ' · editada' : ''} · {post.visibilidade}</small></div><div className="mural-post-menu">{post.autor_id === perfil.id ? <><button onClick={() => { setEditando(post); setConteudo(post.conteudo); setImagemUrl(post.imagem_url || ''); setVisibilidade(post.visibilidade); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>Editar</button><button onClick={() => removerPublicacao(post)}>Excluir</button></> : <button onClick={() => denunciar('publicacao', post.id)}>Denunciar</button>}</div></header><p className="mural-texto">{post.conteudo}</p>{post.imagem_url && <FotoGaleria className="mural-imagem" url={post.imagem_url} alt="Foto compartilhada" />}<div className="mural-interacoes"><button className={post.curtida_por_mim ? 'ativo' : ''} onClick={() => alternarCurtida(post)}>✦ {post.curtidas || 0}</button><span>{post.comentarios?.length || 0} comentários</span></div><div className="mural-comentarios">{(post.comentarios || []).map((c) => <article key={c.id}><div><strong>{nome(c.autor)}</strong><small>{dataHora(c.criado_em)}</small></div><p>{c.conteudo}</p><footer>{c.autor_id === perfil.id ? <button onClick={() => removerComentario(c)}>Excluir</button> : <button onClick={() => denunciar('comentario', c.id)}>Denunciar</button>}</footer></article>)}</div><form className="mural-comentar" onSubmit={(e) => comentar(e, post)}><input maxLength={1200} value={comentarios[post.id] || ''} onChange={(e) => setComentarios((a) => ({ ...a, [post.id]: e.target.value }))} placeholder="Escreva um comentário..." /><button>Comentar</button></form></article>)}</div>
       </section>
     </section>
   </main>
